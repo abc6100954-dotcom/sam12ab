@@ -172,6 +172,8 @@ input[type=file]{display:none}
 .qty .cum{text-align:right;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.25}
 .qty .cum small{display:block;font-size:10px;color:var(--ink3)}
 .qty .auto{text-align:center;font-size:12px;color:var(--ink3)}
+.qty .cum.over{color:var(--over);font-weight:700}
+.qty.it .ovmsg{grid-column:1/-1;font-size:12px;color:var(--over);margin-top:-2px}
 .qhead{display:grid;grid-template-columns:minmax(0,1fr) 66px 58px 58px;gap:6px;font-size:11px;color:var(--ink3);
   letter-spacing:.08em;padding:0 0 4px;border-bottom:1px solid var(--rule)}
 .qhead span:nth-child(2){text-align:center} .qhead span:nth-child(3),.qhead span:nth-child(4){text-align:right}
@@ -413,7 +415,7 @@ select.sel{width:100%;border:1px solid var(--rule);border-radius:10px;background
 (function(){
 "use strict";
 
-var APP_VERSION = "2026.11.07.5";
+var APP_VERSION = "2026.12.09.1";
 // 照片一律存進這個類別（使用者 2026-09-26 要求拿掉類別選單）
 var FIXED_CATEGORY = "6.2施工中";
 // Apps Script 網頁應用程式網址（存取權「任何人」，靠密鑰把關）
@@ -746,7 +748,7 @@ var NOTES = [
 ];
 
 var J = {
-  cfg: null, data: null, savedAt: "", dirty: false, loading: 0,
+  cfg: null, data: null, savedAt: "", dirty: false, loading: 0, loaded: 0,
 
   draftKey: function(){ return "jdraft." + state.project + "." + $("jDate").value; },
   empty: function(){ return { weather: {}, notes: {}, safety: {}, qty: {}, counts: {} }; },
@@ -758,27 +760,34 @@ var J = {
     J.cfg = LS.get("jcfg." + state.project, null);
     J.loadDraftOrEmpty();
     J.render();
-    if(!state.key) return;
+    if(!state.key){ J.loaded = seq; return; }
     api({ action: "journalConfig", project: state.project }).then(function(j){
       if(seq !== J.loading) return;
       J.cfg = j.config; LS.set("jcfg." + state.project, j.config);
       return api({ action: "journalGet", project: state.project, date: $("jDate").value });
     }).then(function(j){
       if(!j || seq !== J.loading) return;
+      J.loaded = seq;
       var d = LS.get(J.draftKey(), null);
       J.savedAt = j.entry ? j.entry.savedAt : "";
+      var base = j.entry ? Object.assign(J.empty(), j.entry.data) : J.empty();
       if(d){
-        // 手機上有還沒送出的修改，以手機的為準
-        J.data = d.data; J.dirty = true;
+        // 手機上有還沒送出的修改：疊在雲端已存的內容上（手機改過的欄位為準）。
+        // 不能整份取代：讀取中先點了天氣，草稿只有天氣，存檔就會把雲端的記事、數量洗掉（2026-12-09 12/8 踩過）
+        ["weather", "notes", "safety", "qty", "counts"].forEach(function(k){
+          base[k] = Object.assign({}, base[k] || {}, (d.data || {})[k] || {});
+        });
+        J.data = base; J.dirty = true;
+        LS.set(J.draftKey(), { pending: !!d.pending, data: base });
         J.render();
         if(d.pending) J.flush();
         return;
       }
-      J.data = j.entry ? Object.assign(J.empty(), j.entry.data) : J.empty();
+      J.data = base;
       J.dirty = false;
       J.render();
     }).catch(function(e){
-      if(seq === J.loading){ J.render(); J.status(e.server ? e.message : "離線中：可以先填，存在手機，有網路再送出"); }
+      if(seq === J.loading){ J.loaded = seq; J.render(); J.status(e.server ? e.message : "離線中：可以先填，存在手機，有網路再送出"); }
     });
   },
 
@@ -810,7 +819,22 @@ var J = {
     J.status("有尚未送出的修改");
   },
 
+  // 累計超過契約數量的工項（存檔前提醒）
+  overList: function(){
+    var out = [], map = (J.data && J.data.qty) || {};
+    ((J.cfg && J.cfg.groups) || []).forEach(function(g){
+      g.items.forEach(function(it){
+        var q = Number(String(it.qty).replace(/,/g, "")), c = J.cum(it, map);
+        if(!isNaN(q) && q > 0 && c > q + 1e-9) out.push(it.name + "：累計 " + J.fmt(c) + "／契約 " + J.fmt(q) + " " + (it.unit || ""));
+      });
+    });
+    return out;
+  },
+
   save: function(){
+    if(J.loading !== J.loaded){ J.btn("還在讀取這天的資料，請稍候", true); return; }
+    var ov = J.overList();
+    if(ov.length && !confirm("以下工項累計超過契約數量：\n\n" + ov.join("\n") + "\n\n「本日」要填當天做的量，不是做到多少。\n確定還是要存檔嗎？")) return;
     LS.set(J.draftKey(), { pending: true, data: J.data });
     J.flush();
   },
@@ -899,9 +923,15 @@ var J = {
     var q = Number(String(it.qty).replace(/,/g, ""));
     var con = J.el("div", "cum", isNaN(q) ? it.qty : J.fmt(q));
     con.appendChild(J.el("small", "", it.unit));
+    var msg = J.el("div", "ovmsg"); msg.hidden = true;
     var paint = function(){
-      cum.textContent = J.fmt(J.cum(it, map));
+      var c = J.cum(it, map);
+      cum.textContent = J.fmt(c);
       cum.appendChild(J.el("small", "", it.unit));
+      var over = !isNaN(q) && q > 0 && c > q + 1e-9;
+      cum.classList.toggle("over", over);
+      msg.hidden = !over;
+      if(over) msg.textContent = "⚠ 累計超過契約數量 " + J.fmt(c - q) + " " + (it.unit || "");
     };
     var mid;
     if(it.auto){
@@ -918,8 +948,8 @@ var J = {
         J.touch(); J.updateCounts(); paint();
       };
     }
+    row.append(nm, mid, cum, con, msg);
     paint();
-    row.append(nm, mid, cum, con);
     row.dataset.search = (it.name + " " + it.no).toLowerCase();
     return row;
   },
@@ -976,7 +1006,8 @@ var J = {
       hd.append(J.el("span", "", "項目"), J.el("span", "", "本日"), J.el("span", "", "累計"), J.el("span", "", "合約"));
       det.appendChild(hd);
       g.items.forEach(function(it){ det.appendChild(J.itemRow(it, d.qty)); });
-      if(g.items.some(function(it){ return d.qty[it.key] != null; })) det.open = true;
+      // 只有一組（新版日誌全部項目放「發包」）就直接展開，免得以為沒有項目可填
+      if(cfg.groups.length === 1 || g.items.some(function(it){ return d.qty[it.key] != null; })) det.open = true;
       q.appendChild(det); groups.push(det);
     });
     s.oninput = function(){
