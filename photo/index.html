@@ -251,6 +251,9 @@ select.sel{width:100%;border:1px solid var(--rule);border-radius:10px;background
     <button role="tab" data-view="weekly">
       <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/></svg>
       施工週報</button>
+    <button role="tab" data-view="pm" id="pmTab">
+      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      PM 總覽</button>
   </nav>
 
 <section id="view-photo" class="view">
@@ -415,7 +418,7 @@ select.sel{width:100%;border:1px solid var(--rule);border-radius:10px;background
 (function(){
 "use strict";
 
-var APP_VERSION = "2026.12.09.1";
+var APP_VERSION = "2026.12.12.1";
 // 照片一律存進這個類別（使用者 2026-09-26 要求拿掉類別選單）
 var FIXED_CATEGORY = "6.2施工中";
 // Apps Script 網頁應用程式網址（存取權「任何人」，靠密鑰把關）
@@ -724,6 +727,8 @@ function showView(v){
 Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
   b.onclick = function(){ showView(b.dataset.view); };
 });
+// PM 總覽是另一頁（pm.html，資料來自電腦排程同步到雲端的 PM 資料與各案 PDF）
+$("pmTab").onclick = function(){ location.href = "pm.html"; };
 
 /* ---------- 施工日誌 ----------
  * 表單照電腦匯出的設定產生（施工項目、工種、機具、材料）；按儲存送到後端，
