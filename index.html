@@ -3,26 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="工地照片上傳：選工程，拍照後自動存進電腦的工程資料夾">
+<meta name="description" content="每月支出記帳：預定 vs 實際、明細加總、生活費配額">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="工地照片">
+<meta name="apple-mobile-web-app-title" content="月結帳本">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#EFF2F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E151A" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>工地照片</title>
+<title>月結帳本</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600&display=swap">
 <style>
+:root{color-scheme:light dark}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:14px system-ui,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
 :root{
-  color-scheme:light dark;
   --bg:#EFF2F5; --surface:#FFFFFF; --surface2:#F6F9FA; --rule:#DBE3E9;
   --ink:#17242F; --ink2:#5B6C7A; --ink3:#8A9AA6;
-  --accent:#24435E; --accent-soft:#E2ECF4; --on-accent:#FFFFFF;
+  --accent:#24435E; --accent-soft:#E2ECF4;
   --over:#AF3626; --over-bg:#FAE9E6;
   --under:#1C6B52; --under-bg:#E2F0EA;
   --shadow:0 1px 2px rgba(23,36,47,.06), 0 6px 18px rgba(23,36,47,.05);
@@ -34,7 +42,7 @@
   :root:not([data-theme="light"]){
     --bg:#0E151A; --surface:#17212A; --surface2:#1D2A33; --rule:#2B3A45;
     --ink:#E7EDF2; --ink2:#9FB0BC; --ink3:#71838F;
-    --accent:#8AB8DC; --accent-soft:#1C2E3D; --on-accent:#0E151A;
+    --accent:#8AB8DC; --accent-soft:#1C2E3D;
     --over:#EE8674; --over-bg:#33211E;
     --under:#65C6A0; --under-bg:#163029;
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.28);
@@ -43,1381 +51,768 @@
 :root[data-theme="dark"]{
   --bg:#0E151A; --surface:#17212A; --surface2:#1D2A33; --rule:#2B3A45;
   --ink:#E7EDF2; --ink2:#9FB0BC; --ink3:#71838F;
-  --accent:#8AB8DC; --accent-soft:#1C2E3D; --on-accent:#0E151A;
+  --accent:#8AB8DC; --accent-soft:#1C2E3D;
   --over:#EE8674; --over-bg:#33211E;
   --under:#65C6A0; --under-bg:#163029;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.28);
 }
-[hidden]{display:none!important}
+
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);
-  -webkit-tap-highlight-color:transparent}
-.wrap{max-width:520px;margin:0 auto;padding:0 16px calc(120px + env(safe-area-inset-bottom))}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px 104px;}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 
-/* ---------- top bar ---------- */
-.top{position:sticky;top:0;z-index:20;background:var(--bg);
-  padding:calc(10px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--rule);
-  display:flex;align-items:center;gap:12px}
-.top .t{flex:1;min-width:0}
-.top b{display:block;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.2}
-.top span{font-family:var(--mono);font-size:12px;color:var(--ink3);letter-spacing:.06em}
-.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--rule);
-  background:var(--surface);display:grid;place-items:center;flex:none}
-.iconbtn:active{background:var(--accent-soft)}
-.iconbtn svg{width:20px;height:20px;stroke:var(--ink2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- month bar ---------- */
+.monthbar{position:sticky;top:0;z-index:20;background:var(--bg);
+  display:flex;align-items:center;gap:6px;padding:14px 0 10px;
+  border-bottom:1px solid var(--rule);margin-bottom:16px}
+.mnav{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  color:var(--ink2);background:var(--surface);border:1px solid var(--rule);font-size:15px}
+.mnav:active{background:var(--accent-soft)}
+.mtitle{flex:1;text-align:center}
+.mtitle b{display:block;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.2}
+.mtitle span{display:block;font-size:11px;color:var(--ink3);letter-spacing:.14em;margin-top:2px}
+.mwrap{position:relative}
 
-/* ---------- sections ---------- */
+/* ---------- summary ---------- */
+.hero{background:var(--surface);border:1px solid var(--rule);border-radius:18px;
+  padding:18px 18px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+.hero .cap{font-size:11px;letter-spacing:.18em;color:var(--ink3)}
+.hero .big{font-family:var(--mono);font-weight:600;font-size:38px;line-height:1.1;
+  margin-top:4px;font-variant-numeric:tabular-nums}
+.hero .sub{font-size:12px;color:var(--ink2);margin-top:4px}
+.bar{height:8px;border-radius:99px;background:var(--surface2);border:1px solid var(--rule);
+  overflow:hidden;margin:16px 0 10px;position:relative}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .35s ease}
+.bar.over i{background:var(--over)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);
+  border-radius:12px;overflow:hidden;margin-top:14px}
+.grid2 div{background:var(--surface);padding:10px 12px}
+.grid2 .k{font-size:11px;color:var(--ink3);letter-spacing:.1em}
+.grid2 .v{font-family:var(--mono);font-size:17px;margin-top:3px;font-variant-numeric:tabular-nums}
+
+/* ---------- section ---------- */
 h2.sec{font-family:var(--serif);font-weight:600;font-size:14px;letter-spacing:.06em;
-  margin:22px 2px 8px;display:flex;align-items:baseline;gap:8px}
+  color:var(--ink2);margin:22px 4px 8px;display:flex;align-items:baseline;gap:8px}
 h2.sec em{font-style:normal;font-size:11px;color:var(--ink3);font-family:var(--sans);letter-spacing:.1em}
-.card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow)}
 
-/* 工程：單選卡片 */
-.proj{display:flex;flex-direction:column}
-.proj button{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;min-height:56px}
-.proj button + button{border-top:1px solid var(--rule)}
-.proj .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink3);flex:none;display:grid;place-items:center}
-.proj button[aria-checked="true"] .dot{border-color:var(--accent)}
-.proj button[aria-checked="true"] .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
-.proj button[aria-checked="true"]{font-weight:500}
+/* ---------- ledger ---------- */
+.ledger{background:var(--surface);border:1px solid var(--rule);border-radius:18px;
+  box-shadow:var(--shadow);overflow:hidden}
+.row+.row{border-top:1px solid var(--rule)}
+.rowhead{display:flex;align-items:center;gap:12px;padding:13px 16px;width:100%;text-align:left}
+.rowhead:active{background:var(--surface2)}
+.rname{flex:1;min-width:0}
+.rname b{font-weight:500;font-size:15px;display:block}
+.rname span{font-size:11px;color:var(--ink3);font-family:var(--mono);letter-spacing:.02em}
+.rval{text-align:right}
+.rval b{font-family:var(--mono);font-weight:500;font-size:17px;display:block;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:6px;margin-top:3px}
+.chip.zero{color:var(--ink3);background:var(--surface2)}
+.chip.pos{color:var(--under);background:var(--under-bg)}
+.chip.neg{color:var(--over);background:var(--over-bg)}
+.caret{color:var(--ink3);font-size:11px;transition:transform .2s ease}
+.row.open .caret{transform:rotate(90deg)}
 
-/* 日期、備註 */
-.fields{padding:4px 16px}
-.fld{display:flex;align-items:center;gap:12px;min-height:52px}
-.fld + .fld{border-top:1px solid var(--rule)}
-.fld label{flex:none;width:44px;color:var(--ink2);font-size:14px}
-.fld input{flex:1;min-width:0;border:0;background:none;font-size:16px;padding:10px 0;outline:none}
-.fld input[type=date]{font-family:var(--mono)}
-.fld .roc{font-family:var(--mono);font-size:12px;color:var(--ink3)}
-.today{margin:10px 4px 0;font-size:13px;color:var(--ink2)}
-.today b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.editor{padding:2px 16px 16px;background:var(--surface2);border-top:1px dashed var(--rule)}
+.fld{display:flex;align-items:center;gap:10px;padding:9px 0}
+.fld label{font-size:12px;color:var(--ink2);width:64px;flex:none}
+.fld input{flex:1;min-width:0;text-align:right;font-family:var(--mono);font-size:16px;
+  background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:9px 11px;
+  font-variant-numeric:tabular-nums}
+.fld input:disabled{opacity:.55;background:transparent;border-style:dashed}
+.hint{font-size:11px;color:var(--ink3);padding:2px 0 8px;line-height:1.5}
+.grouplbl{font-size:11px;letter-spacing:.14em;color:var(--ink3);padding:4px 0 2px}
 
-/* 上傳紀錄 */
-.list{padding:0 12px}
-.item{display:flex;align-items:center;gap:12px;padding:10px 4px}
-.item + .item{border-top:1px solid var(--rule)}
-.item img{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:var(--surface2)}
-.item .m{flex:1;min-width:0}
-.item .n{font-family:var(--mono);font-size:13px;word-break:break-all}
-.item .d{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:99px;flex:none;white-space:nowrap}
-.chip.wait{background:var(--surface2);color:var(--ink2)}
-.chip.up{background:var(--accent-soft);color:var(--accent)}
-.chip.ok{background:var(--under-bg);color:var(--under)}
-.chip.err{background:var(--over-bg);color:var(--over)}
-.empty{padding:22px 16px;text-align:center;color:var(--ink3);font-size:13px}
-.retry{display:block;width:100%;padding:12px;border-top:1px solid var(--rule);color:var(--accent);font-size:14px}
+.subs{margin-top:6px;border-top:1px solid var(--rule);padding-top:8px}
+.subs .lbl{font-size:11px;letter-spacing:.14em;color:var(--ink3);margin-bottom:6px}
+.sub{display:flex;align-items:center;gap:8px;padding:4px 0}
+.sub input.n{flex:1;min-width:0;background:var(--surface);border:1px solid var(--rule);
+  border-radius:9px;padding:8px 10px;font-size:14px}
+.sub input.a{width:96px;flex:none;text-align:right;font-family:var(--mono);font-size:14px;
+  background:var(--surface);border:1px solid var(--rule);border-radius:9px;padding:8px 10px;
+  font-variant-numeric:tabular-nums}
+.sub .del{width:30px;height:30px;flex:none;border-radius:8px;color:var(--ink3);
+  display:grid;place-items:center;font-size:16px}
+.sub .del:active{background:var(--over-bg);color:var(--over)}
+.addsub{margin-top:8px;font-size:13px;color:var(--accent);padding:7px 0;letter-spacing:.02em}
 
-/* 底部按鈕 */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);
-  border-top:1px solid var(--rule);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-.dock .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
-.btn{height:54px;border-radius:14px;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;
-  border:1px solid var(--rule);background:var(--surface)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.btn:active{filter:brightness(.92)}
-.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- quota ---------- */
+.quota{background:var(--surface);border:1px solid var(--rule);border-radius:18px;
+  padding:16px;box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quota .q{text-align:center}
+.quota .q .k{font-size:11px;color:var(--ink3);letter-spacing:.1em}
+.quota .q .v{font-family:var(--mono);font-size:20px;margin-top:4px;font-variant-numeric:tabular-nums}
+.quota .q .u{font-size:10px;color:var(--ink3);margin-top:1px}
 
-/* 設定 */
-.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,16,22,.45);display:flex;align-items:flex-end;justify-content:center}
-.sheet .panel{background:var(--bg);width:100%;max-width:520px;border-radius:20px 20px 0 0;
-  padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
-.sheet h3{font-family:var(--serif);font-weight:600;font-size:18px;margin:0 0 4px}
-.sheet p{margin:0 0 14px;font-size:13px;color:var(--ink2)}
-.sheet .fld label{width:auto}
-.sheet .fld input{text-align:right;font-family:var(--mono);font-size:14px}
-.fld + .switch{border-top:1px solid var(--rule)}
-.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
-.switch input{width:22px;height:22px;accent-color:var(--accent)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.msg{font-size:13px;margin-top:10px;min-height:20px}
-.msg.err{color:var(--over)} .msg.ok{color:var(--under)}
-.ver{text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink3);margin-top:18px;letter-spacing:.06em}
-input[type=file]{display:none}
+/* ---------- history ---------- */
+.hrow{display:grid;grid-template-columns:64px 1fr 84px;gap:10px;align-items:center;
+  padding:11px 16px;width:100%;text-align:left}
+.hrow+.hrow{border-top:1px solid var(--rule)}
+.hrow:active{background:var(--surface2)}
+.hm{font-family:var(--mono);font-size:13px;color:var(--ink2)}
+.track{position:relative;height:22px}
+.track .plan{position:absolute;top:2px;bottom:2px;width:2px;background:var(--ink3);opacity:.75;border-radius:2px}
+.track .actual{position:absolute;top:5px;height:12px;left:0;background:var(--accent);
+  border-radius:0 4px 4px 0;min-width:2px}
+.track .actual.over{background:var(--over)}
+.hv{text-align:right}
+.hv b{display:block;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+.hv span{font-family:var(--mono);font-size:10px}
+.legend{display:flex;gap:16px;align-items:center;font-size:11px;color:var(--ink3);
+  padding:0 4px 8px;letter-spacing:.04em}
+.legend i{display:inline-block;vertical-align:middle;margin-right:5px}
+.legend .sw{width:14px;height:8px;border-radius:2px;background:var(--accent)}
+.legend .tk{width:2px;height:12px;background:var(--ink3)}
 
-/* 功能選單 */
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:12px}
-.tabs button{background:var(--surface);border:1px solid var(--rule);border-radius:12px;min-height:60px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--ink2);padding:6px 2px}
-.tabs svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
-.soon{margin-top:16px;padding:18px 16px}
-.soon b{font-family:var(--serif);font-size:16px}
-.soon p{margin:6px 0 0;font-size:14px;color:var(--ink2)}
-.dock .in.one{grid-template-columns:1fr}
+/* ---------- backup ---------- */
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:18px;
+  padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.card p{font-size:12.5px;color:var(--ink2);line-height:1.7;margin:0 0 12px}
+.btn{display:block;width:100%;text-align:center;padding:12px;border-radius:12px;
+  border:1px solid var(--rule);background:var(--surface2);font-size:14px;font-weight:500;margin-top:8px}
+.btn.primary{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.btn:active{transform:scale(.99)}
+textarea{width:100%;min-height:110px;background:var(--surface2);border:1px solid var(--rule);
+  border-radius:12px;padding:11px;font-family:var(--mono);font-size:11px;color:var(--ink);resize:vertical}
+.status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+.dot{width:7px;height:7px;border-radius:99px;background:var(--under);flex:none}
+.dot.local{background:var(--ink3)}
+.ver{text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink3);
+  letter-spacing:.06em;padding:6px 0 4px}
+.ver b{font-family:var(--sans);font-weight:400;letter-spacing:.14em}
 
-/* 施工日誌 */
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 10px}
-.chips button{border:1px solid var(--rule);background:var(--surface2);border-radius:99px;padding:6px 11px;font-size:14px;min-height:36px}
-.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.jrow{padding:8px 0}
-.jrow + .jrow{border-top:1px solid var(--rule)}
-.jrow .lab{font-size:14px;color:var(--ink2);padding-top:6px}
-.qty{display:flex;align-items:center;gap:10px;padding:10px 0}
-.qty + .qty{border-top:1px solid var(--rule)}
-.qty .nm{flex:1;min-width:0;font-size:14px;line-height:1.35}
-.qty .nm i{display:block;font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink3)}
-.qty input{width:88px;flex:none;text-align:right;font-family:var(--mono);font-size:16px;padding:8px 10px;
-  border:1px solid var(--rule);border-radius:10px;background:var(--surface2)}
-.qty input:not(:placeholder-shown){border-color:var(--accent);background:var(--accent-soft)}
-.qty .u{width:30px;flex:none;font-size:12px;color:var(--ink3)}
-/* 施工項目：項目｜本日｜累計｜合約 */
-.qty.it{display:grid;grid-template-columns:minmax(0,1fr) 66px 58px 58px;gap:6px;align-items:center}
-.qty.it input{width:100%;padding:8px 6px}
-.qty .cum{text-align:right;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.25}
-.qty .cum small{display:block;font-size:10px;color:var(--ink3)}
-.qty .auto{text-align:center;font-size:12px;color:var(--ink3)}
-.qty .cum.over{color:var(--over);font-weight:700}
-.qty.it .ovmsg{grid-column:1/-1;font-size:12px;color:var(--over);margin-top:-2px}
-.qhead{display:grid;grid-template-columns:minmax(0,1fr) 66px 58px 58px;gap:6px;font-size:11px;color:var(--ink3);
-  letter-spacing:.08em;padding:0 0 4px;border-bottom:1px solid var(--rule)}
-.qhead span:nth-child(2){text-align:center} .qhead span:nth-child(3),.qhead span:nth-child(4){text-align:right}
-details.grp{border-top:1px solid var(--rule)}
-details.grp:first-of-type{border-top:0}
-details.grp summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:500;display:flex;align-items:center;gap:8px}
-details.grp summary::-webkit-details-marker{display:none}
-details.grp summary::before{content:"▸";color:var(--ink3);font-size:12px;transition:transform .15s}
-details.grp[open] summary::before{transform:rotate(90deg)}
-details.grp summary .n{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--accent)}
-.search{width:100%;border:1px solid var(--rule);border-radius:10px;background:var(--surface2);padding:10px 12px;font-size:16px;margin:12px 0 4px}
-textarea.note{width:100%;min-height:72px;border:1px solid var(--rule);border-radius:10px;background:var(--surface2);
-  padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);resize:vertical;margin:4px 0 8px}
-select.sel{width:100%;border:1px solid var(--rule);border-radius:10px;background:var(--surface2);padding:10px 12px;font-size:16px;color:var(--ink);margin:4px 0 8px}
-.pad{padding:4px 16px 8px}
-.warn{margin:10px 4px 0;font-size:13px;color:var(--over)}
+/* ---------- tabs ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);
+  border-top:1px solid var(--rule);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;padding:11px 0 13px;font-size:11px;letter-spacing:.1em;color:var(--ink3);
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button .ic{font-family:var(--serif);font-size:16px;line-height:1}
+.tabs button[aria-current="true"]{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(8px);
+  background:var(--ink);color:var(--bg);font-size:12.5px;padding:9px 16px;border-radius:99px;
+  z-index:40;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{text-align:center;color:var(--ink3);font-size:13px;padding:44px 20px;line-height:1.8}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-/* 抽查驗紀錄 */
-.kitem{padding:12px 0}
-.kitem + .kitem{border-top:1px solid var(--rule)}
-.kitem .g{font-size:11px;color:var(--ink3);letter-spacing:.06em}
-.kitem .l{font-weight:500;font-size:15px;line-height:1.4}
-.kitem .std{font-size:13px;color:var(--ink2);margin:2px 0 6px}
-.kitem input.act{width:100%;border:1px solid var(--rule);border-radius:10px;background:var(--surface2);padding:9px 12px;font-size:16px}
-.kitem .chips{padding:8px 0 0}
-.kitem .chips button{min-width:56px;font-size:16px}
-.kitem.bad .l{color:var(--over)}
-.kfield{display:block;padding:8px 0}
-.kfield + .kfield{border-top:1px solid var(--rule)}
-.kfield span{display:block;font-size:13px;color:var(--ink2);margin-bottom:4px}
-.kfield input,.kfield select,.kfield textarea{width:100%;border:1px solid var(--rule);border-radius:10px;background:var(--surface2);padding:9px 12px;font-size:16px;color:var(--ink)}
-.kphoto{display:flex;gap:10px;align-items:center;padding:8px 0}
-.kphoto + .kphoto{border-top:1px solid var(--rule)}
-.kphoto img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none}
-.kphoto input{flex:1;min-width:0;border:1px solid var(--rule);border-radius:10px;background:var(--surface2);padding:9px 12px;font-size:16px}
-.kphoto button{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--rule);color:var(--over)}
-.row2.k{margin-top:10px}
-.linkbtn{color:var(--accent);font-size:14px;padding:6px 0}
+/* ---------- 加到主畫面後的全螢幕安全區 ---------- */
+.wrap{padding-left:calc(14px + env(safe-area-inset-left));
+      padding-right:calc(14px + env(safe-area-inset-right));
+      padding-top:env(safe-area-inset-top)}
+.monthbar{top:env(safe-area-inset-top)}
 </style>
-</head>
-<body>
+
 <div class="wrap">
-  <header class="top">
-    <div class="t">
-      <b>工地照片</b>
-      <span id="sub">—</span>
-    </div>
-    <button class="iconbtn" id="setBtn" aria-label="設定">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    </button>
-  </header>
-
-  <h2 class="sec">工程 <em>PROJECT</em></h2>
-  <div class="card proj" id="projects" role="radiogroup" aria-label="工程"></div>
-
-  <nav class="tabs" role="tablist" aria-label="功能">
-    <button role="tab" data-view="photo">
-      <svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.8"/></svg>
-      上傳照片</button>
-    <button role="tab" data-view="journal">
-      <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
-      施工日誌</button>
-    <button role="tab" data-view="check">
-      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>
-      自主檢查表</button>
-    <button role="tab" data-view="inspect">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M9 11l1.5 1.5L13.5 9"/></svg>
-      抽查驗紀錄</button>
-    <button role="tab" data-view="safety">
-      <svg viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M3 15h18v2.5H3z"/><path d="M10 7.2V5h4v2.2"/></svg>
-      職安抽查</button>
-    <button role="tab" data-view="material">
-      <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>
-      材料抽驗記錄</button>
-    <button role="tab" data-view="weekly">
-      <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/></svg>
-      施工週報</button>
-    <button role="tab" data-view="pm" id="pmTab">
-      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-      PM 總覽</button>
-  </nav>
-
-<section id="view-photo" class="view">
-  <h2 class="sec">日期與備註 <em>DETAIL</em></h2>
-  <div class="card fields">
-    <div class="fld">
-      <label for="date">日期</label>
-      <input type="date" id="date">
-      <span class="roc" id="roc"></span>
-    </div>
-    <div class="fld">
-      <label for="note">備註</label>
-      <input type="text" id="note" maxlength="40" placeholder="選填，放進檔名，例：3F樑鋼筋" enterkeyhint="done">
+  <div class="mwrap">
+    <div class="monthbar">
+      <button class="mnav" id="prev" aria-label="上一個月">‹</button>
+      <div class="mtitle"><b id="mtitle">—</b><span id="msub">—</span></div>
+      <button class="mnav" id="next" aria-label="下一個月">›</button>
     </div>
   </div>
-  <div class="today" id="today"></div>
 
-  <h2 class="sec">上傳紀錄 <em>QUEUE</em></h2>
-  <div class="card">
-    <div class="list" id="list"></div>
-    <button class="retry" id="retryBtn" hidden>重試失敗的照片</button>
-  </div>
-</section>
-
-<section id="view-journal" class="view" hidden>
-  <h2 class="sec">日期 <em>DATE</em></h2>
-  <div class="card fields">
-    <div class="fld">
-      <label for="jDate">日期</label>
-      <input type="date" id="jDate">
-      <span class="roc" id="jRoc"></span>
-    </div>
-  </div>
-  <div class="today" id="jStatus"></div>
-  <div id="jBody"></div>
-</section>
-
-<section id="view-check" class="view" hidden>
-  <div id="cBody"></div>
-  <input type="file" id="cCam" accept="image/*" capture="environment">
-  <input type="file" id="cPick" accept="image/*" multiple>
-</section>
-
-<section id="view-inspect" class="view" hidden>
-  <div id="kBody"></div>
-  <input type="file" id="kCam" accept="image/*" capture="environment">
-  <input type="file" id="kPick" accept="image/*" multiple>
-</section>
-
-<section id="view-safety" class="view" hidden>
-  <div id="sBody"></div>
-  <input type="file" id="sCam" accept="image/*" capture="environment">
-  <input type="file" id="sPick" accept="image/*" multiple>
-</section>
-
-<section id="view-weekly" class="view" hidden>
-  <div id="wBody"></div>
-  <input type="file" id="wCam" accept="image/*" capture="environment">
-  <input type="file" id="wPick" accept="image/*" multiple>
-</section>
-
-<section id="view-material" class="view" hidden>
-  <div id="mBody"></div>
-  <input type="file" id="mCam" accept="image/*" capture="environment">
-  <input type="file" id="mPick" accept="image/*" multiple>
-</section>
-</div>
-
-<div class="dock" id="jDock" hidden>
-  <div class="in one">
-    <button class="btn primary" id="jSaveBtn">
-      <svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg>
-      <span id="jSaveTxt">儲存日誌</span>
-    </button>
-  </div>
-</div>
-
-<div class="dock" id="kDock" hidden>
-  <div class="in one">
-    <button class="btn primary" id="kSendBtn">
-      <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg>
-      送出抽查紀錄
-    </button>
-  </div>
-</div>
-
-<div class="dock" id="sDock" hidden>
-  <div class="in one">
-    <button class="btn primary" id="sSendBtn">
-      <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg>
-      送出職安抽查
-    </button>
-  </div>
-</div>
-
-<div class="dock" id="cDock" hidden>
-  <div class="in one">
-    <button class="btn primary" id="cSendBtn">
-      <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg>
-      送出自主檢查表
-    </button>
-  </div>
-</div>
-
-<div class="dock" id="wDock" hidden>
-  <div class="in one">
-    <button class="btn primary" id="wSendBtn">
-      <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg>
-      送出施工週報
-    </button>
-  </div>
-</div>
-
-<div class="dock" id="mDock" hidden>
-  <div class="in one">
-    <button class="btn primary" id="mSendBtn">
-      <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg>
-      送出材料抽驗
-    </button>
-  </div>
-</div>
-
-<div class="dock" id="photoDock">
-  <div class="in">
-    <button class="btn primary" id="camBtn">
-      <svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.8"/></svg>
-      拍照
-    </button>
-    <button class="btn" id="pickBtn">
-      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>
-      相簿
-    </button>
-  </div>
-</div>
-<input type="file" id="camInput" accept="image/*" capture="environment">
-<input type="file" id="pickInput" accept="image/*" multiple>
-
-<div class="sheet" id="sheet" hidden>
-  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <h3 id="sheetTitle">設定</h3>
-    <p id="sheetHint">上傳密鑰在電腦的「部署說明」裡，第一次使用時貼上即可。</p>
-    <div class="card fields">
-      <div class="fld">
-        <label for="keyInput">上傳密鑰</label>
-        <input type="text" id="keyInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上密鑰">
+  <div id="view-month">
+    <div class="hero">
+      <div class="cap">本月結餘</div>
+      <div class="big num" id="balance">—</div>
+      <div class="sub" id="balanceSub">—</div>
+      <div class="bar" id="bar"><i style="width:0"></i></div>
+      <div class="sub" id="barSub">—</div>
+      <div class="grid2">
+        <div><div class="k">收入 預定</div><div class="v num" id="incPlan">0</div></div>
+        <div><div class="k">收入 實際</div><div class="v num" id="incActual">0</div></div>
+        <div><div class="k">借貸 預定</div><div class="v num" id="loanPlan">0</div></div>
+        <div><div class="k">借貸 實際</div><div class="v num" id="loanActual">0</div></div>
+        <div><div class="k">支出 預定</div><div class="v num" id="expPlan">0</div></div>
+        <div><div class="k">支出 實際</div><div class="v num" id="expActual">0</div></div>
       </div>
-      <label class="switch">
-        <span>壓縮照片<br><small style="color:var(--ink3)">長邊 2560px，約 1MB，省行動數據</small></span>
-        <input type="checkbox" id="compress">
-      </label>
     </div>
-    <div class="msg" id="sheetMsg"></div>
-    <div class="row2">
-      <button class="btn" id="clearBtn">清除已完成紀錄</button>
-      <button class="btn primary" id="saveBtn">儲存</button>
+
+    <h2 class="sec">收入 <em>INCOME</em></h2>
+    <div class="ledger">
+      <div class="row">
+        <div class="editor" style="border-top:0;padding-top:10px">
+          <div class="grouplbl">薪資與其他收入</div>
+          <div class="fld"><label for="incPlanIn">預定</label><input id="incPlanIn" inputmode="numeric" type="text"></div>
+          <div class="fld"><label for="incActIn">實際</label><input id="incActIn" inputmode="numeric" type="text"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="editor" style="padding-top:10px">
+          <div class="grouplbl">借貸收入</div>
+          <div class="fld"><label for="loanPlanIn">預定</label><input id="loanPlanIn" inputmode="numeric" type="text"></div>
+          <div class="fld"><label for="loanActIn">實際</label><input id="loanActIn" inputmode="numeric" type="text"></div>
+          <div class="hint">保單借款、信貸這類借進來補洞的錢。會算進結餘，但它不是真的收入，之後要還。</div>
+        </div>
+      </div>
     </div>
-    <div class="ver">工地照片 · <span id="ver"></span></div>
+
+    <h2 class="sec">固定支出 <em>11 項</em></h2>
+    <div class="ledger" id="ledger"></div>
+
+    <h2 class="sec">生活費配額 <em>DAILY</em></h2>
+    <div class="quota">
+      <div class="q"><div class="k">每日可用</div><div class="v num" id="qDay">0</div><div class="u">預算 ÷ 當月天數</div></div>
+      <div class="q"><div class="k">尚可花用</div><div class="v num" id="qLeft">0</div><div class="u" id="qLeftU">剩餘 0 天</div></div>
+      <div class="q"><div class="k">剩餘每日</div><div class="v num" id="qRest">0</div><div class="u">到月底為止</div></div>
+    </div>
+  </div>
+
+  <div id="view-history" hidden>
+    <h2 class="sec">每月支出 <em>實際 vs 預定</em></h2>
+    <div class="legend">
+      <span><i class="sw"></i>實際支出</span>
+      <span><i class="tk"></i>預定支出</span>
+    </div>
+    <div class="ledger" id="history"></div>
+  </div>
+
+  <div id="view-backup" hidden>
+    <h2 class="sec">資料 <em>DATA</em></h2>
+    <div class="card">
+      <div class="status"><span class="dot" id="storeDot"></span><span id="storeMsg">檢查儲存位置…</span></div>
+    </div>
+    <div class="card">
+      <p>資料只存在這支手機裡，換手機或清掉瀏覽器資料就會不見。<b>每個月記完帳按一次備份</b>，存到 iCloud 或傳給自己。CSV 可以直接用 Excel 打開。</p>
+      <button class="btn" id="expCsv">匯出 CSV</button>
+      <button class="btn" id="expJson">匯出 JSON 備份</button>
+    </div>
+    <div class="card">
+      <p>把備份的 JSON 內容貼進來，按還原會覆蓋同月份的紀錄。從 Claude 版匯出的備份也可以直接貼在這裡。</p>
+      <textarea id="impBox" placeholder='{"months":{...}}'></textarea>
+      <button class="btn" id="impBtn">還原這份備份</button>
+    </div>
+    <div class="card">
+      <p>把本月的科目與「預定」金額，重設回 Excel 支出表的原始設定。實際金額與明細會清空。</p>
+      <button class="btn" id="resetBtn">重設本月為預設值</button>
+    </div>
+    <div class="ver" id="ver"></div>
   </div>
 </div>
+
+<nav class="tabs">
+  <button data-view="month" aria-current="true"><span class="ic">帳</span>本月</button>
+  <button data-view="history"><span class="ic">曆</span>歷史</button>
+  <button data-view="backup"><span class="ic">存</span>資料</button>
+</nav>
+<div class="toast" id="toast"></div>
 
 <script>
 (function(){
 "use strict";
 
-var APP_VERSION = "2026.12.12.1";
-// 照片一律存進這個類別（使用者 2026-09-26 要求拿掉類別選單）
-var FIXED_CATEGORY = "6.2施工中";
-// Apps Script 網頁應用程式網址（存取權「任何人」，靠密鑰把關）
-var API_URL = "https://script.google.com/macros/s/AKfycbwiUdGwP-lYDstZM-565a7PGuP-VOaXmmB-Tun-TtrqDsBJRbLMMgANvoInimWGQNBb/exec";
+/* ============ 預設科目（來自 1150823支出預估.xlsx 支出表） ============ */
+var DEFAULT_ITEMS = [
+  {key:"car",   name:"車貸",       plan:12500},
+  {key:"front", name:"前置",       plan:12342},
+  {key:"house", name:"房貸",       plan:5700},
+  {key:"yao",   name:"耀瑱",       plan:15000},
+  {key:"power", name:"電費",       plan:4000},
+  {key:"telco", name:"電信",       plan:3300},
+  {key:"fuel",  name:"油資",       plan:2200},
+  {key:"invest",name:"投資",       plan:2000},
+  {key:"self6", name:"自提6%",     plan:2800},
+  {key:"life",  name:"生活",       plan:8000},
+  {key:"other", name:"其他(車險)", plan:3000}
+];
+var DEFAULT_INCOME_PLAN = 65000;
+var APP_VERSION = "2026.09.02";   // 改版時只要改這一行
+var LIFE_KEY = "life";
 
-var LS = {
-  get: function(k, d){ try{ var v = localStorage.getItem("photo." + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
-  set: function(k, v){ try{ localStorage.setItem("photo." + k, JSON.stringify(v)); }catch(e){} }
-};
+/* ============ 工具 ============ */
 var $ = function(id){ return document.getElementById(id); };
+function pad2(n){ return (n<10?"0":"")+n; }
+function ymNow(){ var d=new Date(); return d.getFullYear()+"-"+pad2(d.getMonth()+1); }
+function ymParts(ym){ var a=ym.split("-"); return {y:+a[0], m:+a[1]}; }
+function ymShift(ym,d){ var p=ymParts(ym); var t=new Date(p.y,p.m-1+d,1); return t.getFullYear()+"-"+pad2(t.getMonth()+1); }
+function rocLabel(ym){ var p=ymParts(ym); return "民國"+(p.y-1911)+"年"+p.m+"月"; }
+function rocShort(ym){ var p=ymParts(ym); return (p.y-1911)+"/"+pad2(p.m); }
+function daysIn(ym){ var p=ymParts(ym); return new Date(p.y,p.m,0).getDate(); }
+function money(n){ n=Math.round(n||0); var s=Math.abs(n).toLocaleString("en-US"); return (n<0?"−":"")+s; }
+function signed(n){ n=Math.round(n||0); if(n===0) return "0"; return (n>0?"+":"−")+Math.abs(n).toLocaleString("en-US"); }
+function parseNum(v){ var n=parseFloat(String(v).replace(/[^0-9.\-]/g,"")); return isFinite(n)?n:0; }
+function uid(){ return Math.random().toString(36).slice(2,9); }
 
-var state = {
-  key: LS.get("key", ""),
-  compress: LS.get("compress", true),
-  options: LS.get("options", null),
-  project: LS.get("project", ""),
-  category: FIXED_CATEGORY,
-  view: LS.get("view", "photo"),
-  items: [],          // 佇列（也存在 IndexedDB）
-  running: false
-};
+var toastT=null;
+function toast(msg){
+  var el=$("toast"); el.textContent=msg; el.classList.add("on");
+  clearTimeout(toastT); toastT=setTimeout(function(){ el.classList.remove("on"); },2200);
+}
 
-/* ---------- 日期 ---------- */
-function pad(n){ return String(n).padStart(2, "0"); }
-function isoToday(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-function roc(iso){ var p = iso.split("-"); return (Number(p[0]) - 1911) + p[1] + p[2]; }
-function rocLong(iso){ var p = iso.split("-"); return "民國" + (Number(p[0]) - 1911) + "年" + Number(p[1]) + "月" + Number(p[2]) + "日"; }
-function hhmmss(){ var d = new Date(); return pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()); }
-function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
-
-/* ---------- IndexedDB 佇列 ---------- */
-var dbp = new Promise(function(res, rej){
-  var r = indexedDB.open("site-photo", 2);
-  r.onupgradeneeded = function(){
-    var d = r.result;
-    if(!d.objectStoreNames.contains("queue")) d.createObjectStore("queue", { keyPath: "uid" });
-    if(!d.objectStoreNames.contains("inspect")) d.createObjectStore("inspect", { keyPath: "uid" });   // 抽查驗草稿與待送紀錄
+/* ============ 資料模型 ============ */
+function blankMonth(ym, seed){
+  var items = DEFAULT_ITEMS.map(function(d){
+    var plan = d.plan;
+    if(seed){
+      var prev = (seed.items||[]).filter(function(x){ return x.key===d.key; })[0];
+      if(prev) plan = prev.plan;
+    }
+    return {key:d.key, name:d.name, plan:plan, actual:0, subs:[]};
+  });
+  return {
+    ym: ym,
+    income: {
+      plan: seed && seed.income ? parseNum(seed.income.plan) : DEFAULT_INCOME_PLAN,
+      actual: 0,
+      loanPlan: 0,      // 借貸不沿用上月，每個月自己填
+      loanActual: 0
+    },
+    items: items,
+    updatedAt: 0
   };
-  r.onsuccess = function(){ res(r.result); };
-  r.onerror = function(){ rej(r.error); };
-});
-function tx(mode, fn, store){
-  store = store || "queue";
-  return dbp.then(function(db){
-    return new Promise(function(res, rej){
-      var t = db.transaction(store, mode), s = t.objectStore(store), out = fn(s);
-      t.oncomplete = function(){ res(out && out.result !== undefined ? out.result : undefined); };
-      t.onerror = function(){ rej(t.error); };
-    });
+}
+function normalize(doc, ym){
+  var out = blankMonth(ym, null);
+  if(!doc || typeof doc!=="object") return out;
+  out.ym = ym;
+  if(doc.income){
+    out.income.plan       = parseNum(doc.income.plan);
+    out.income.actual     = parseNum(doc.income.actual);
+    out.income.loanPlan   = parseNum(doc.income.loanPlan);
+    out.income.loanActual = parseNum(doc.income.loanActual);
+  }
+  out.updatedAt = doc.updatedAt || 0;
+  var byKey = {};
+  (doc.items||[]).forEach(function(it){ if(it && it.key) byKey[it.key]=it; });
+  out.items = DEFAULT_ITEMS.map(function(d){
+    var s = byKey[d.key] || {};
+    var subs = Array.isArray(s.subs) ? s.subs.map(function(x){
+      return {id:x.id||uid(), name:String(x.name||""), amount:parseNum(x.amount)};
+    }) : [];
+    return {key:d.key, name:d.name, plan:parseNum(s.plan!=null?s.plan:d.plan),
+            actual:parseNum(s.actual), subs:subs};
   });
+  return out;
 }
-var db = {
-  all: function(){ return tx("readonly", function(s){ return s.getAll(); }); },
-  put: function(it){ var c = Object.assign({}, it); delete c.url; return tx("readwrite", function(s){ s.put(c); }); },
-  del: function(id){ return tx("readwrite", function(s){ s.delete(id); }); }
-};
-var kdb = {
-  all: function(){ return tx("readonly", function(s){ return s.getAll(); }, "inspect"); },
-  put: function(it){ return tx("readwrite", function(s){ s.put(it); }, "inspect"); },
-  del: function(id){ return tx("readwrite", function(s){ s.delete(id); }, "inspect"); }
-};
-
-/* ---------- 後端 ---------- */
-function api(body){
-  body.key = state.key;
-  return fetch(API_URL, { method: "POST", body: JSON.stringify(body), redirect: "follow" })
-    .then(function(r){ if(!r.ok) throw new Error("伺服器回應 " + r.status); return r.json(); })
-    .then(function(j){
-      if(!j.ok){ var e = new Error(j.error || "失敗"); e.server = true; throw e; }
-      return j;
-    });
+function itemActual(it){
+  if(it.subs && it.subs.length) return it.subs.reduce(function(a,b){ return a+parseNum(b.amount); },0);
+  return parseNum(it.actual);
+}
+function totals(doc){
+  var ep=0, ea=0;
+  doc.items.forEach(function(it){ ep+=parseNum(it.plan); ea+=itemActual(it); });
+  var ip = parseNum(doc.income.plan),  ia = parseNum(doc.income.actual);
+  var lp = parseNum(doc.income.loanPlan), la = parseNum(doc.income.loanActual);
+  return {
+    expPlan:ep, expActual:ea,
+    incPlan:ip, incActual:ia,
+    loanPlan:lp, loanActual:la,
+    balance: ia + la - ea,
+    ownBalance: ia - ea,
+    planBalance: (ip + lp) - ep
+  };
 }
 
-/* ---------- 畫面：工程、類別 ---------- */
-function renderOptions(){
-  var o = state.options || { projects: [], categories: [] };
-  if(o.projects.indexOf(state.project) < 0) state.project = o.projects[0] || "";
-
-  var pe = $("projects"); pe.innerHTML = "";
-  if(!o.projects.length) pe.innerHTML = '<div class="empty">還沒載入工程清單，請確認密鑰與網路</div>';
-  o.projects.forEach(function(name){
-    var b = document.createElement("button");
-    b.setAttribute("role", "radio");
-    b.setAttribute("aria-checked", String(name === state.project));
-    b.innerHTML = '<span class="dot"></span><span></span>';
-    b.lastChild.textContent = name;
-    b.onclick = function(){ state.project = name; LS.set("project", name); renderOptions(); refreshCount(); if(state.view === "journal") J.open(); if(state.view === "inspect") K.open(); if(state.view === "safety") S.open(); if(state.view === "material") M.open(); if(state.view === "check") C.open(); if(state.view === "weekly") W.open(); };
-    pe.appendChild(b);
-  });
-}
-
-function loadOptions(){
-  if(!state.key) return Promise.resolve();
-  return api({ action: "options" }).then(function(j){
-    state.options = { projects: j.projects, categories: j.categories };
-    LS.set("options", state.options);
-    renderOptions();
-    refreshCount();
-    if(state.view === "journal") J.open();
-    if(state.view === "inspect") K.open();
-    if(state.view === "safety") S.open();
-    if(state.view === "material") M.open();
-    if(state.view === "check") C.open();
-    if(state.view === "weekly") W.open();
-  }).catch(function(e){ if(e.server) openSheet(e.message); });
-}
-
-var countSeq = 0;
-function refreshCount(){
-  var d = $("date").value, seq = ++countSeq;
-  if(!state.project || !state.category || !d || !state.key){ $("today").textContent = ""; return; }
-  api({ action: "count", project: state.project, category: state.category, date: d }).then(function(j){
-    if(seq !== countSeq) return;
-    $("today").innerHTML = "";
-    $("today").append(state.category.replace(/^[\d.]+/, "") + "　" + roc(d) + " 已上傳 ");
-    var b = document.createElement("b"); b.textContent = j.count; $("today").append(b, " 張");
-  }).catch(function(){ if(seq === countSeq) $("today").textContent = "（離線中，照片會先存在手機，有網路再自動上傳）"; });
-}
-
-/* ---------- 畫面：佇列 ---------- */
-var STATUS = { wait: "等待", up: "上傳中", ok: "完成", err: "失敗" };
-function renderList(){
-  var le = $("list"); le.innerHTML = "";
-  var items = state.items.slice().sort(function(a, b){ return b.created - a.created; });
-  if(!items.length) le.innerHTML = '<div class="empty">還沒有照片。按下方「拍照」或「相簿」開始。</div>';
-  items.slice(0, 60).forEach(function(it){
-    if(!it.url && it.blob) it.url = URL.createObjectURL(it.blob);
-    var row = document.createElement("div"); row.className = "item";
-    var img = document.createElement("img"); img.alt = ""; if(it.url) img.src = it.url;
-    var m = document.createElement("div"); m.className = "m";
-    var n = document.createElement("div"); n.className = "n";
-    n.textContent = it.name || [roc(it.date), it.note, it.time].filter(Boolean).join("-") + "." + it.ext;
-    var d = document.createElement("div"); d.className = "d";
-    d.textContent = (it.status === "err" && it.err ? it.err + "　" : "") + it.category + "・" + it.project;
-    m.append(n, d);
-    var c = document.createElement("span"); c.className = "chip " + it.status; c.textContent = STATUS[it.status];
-    row.append(img, m, c);
-    le.appendChild(row);
-  });
-  var pending = state.items.filter(function(x){ return x.status === "wait" || x.status === "up"; }).length;
-  var failed = state.items.filter(function(x){ return x.status === "err"; }).length;
-  $("retryBtn").hidden = !failed || state.running;
-  $("sub").textContent = rocLong(isoToday()) + (pending ? "・待傳 " + pending + " 張" : "") + (failed ? "・失敗 " + failed + " 張" : "");
-}
-
-/* ---------- 加入照片 ---------- */
-function compress(file){
-  return new Promise(function(res){
-    if(!state.compress) return res({ blob: file, mimeType: file.type || "image/jpeg", ext: (file.name.split(".").pop() || "jpg").toLowerCase() });
-    var img = new Image(), u = URL.createObjectURL(file);
-    img.onload = function(){
-      var w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, 2560 / Math.max(w, h));
-      w = Math.round(w * s); h = Math.round(h * s);
-      var c = document.createElement("canvas"); c.width = w; c.height = h;
-      c.getContext("2d").drawImage(img, 0, 0, w, h);
-      URL.revokeObjectURL(u);
-      c.toBlob(function(b){ res({ blob: b || file, mimeType: "image/jpeg", ext: "jpg" }); }, "image/jpeg", 0.85);
-    };
-    // 解不開（部分 HEIC）就傳原檔
-    img.onerror = function(){ URL.revokeObjectURL(u); res({ blob: file, mimeType: file.type || "image/jpeg", ext: (file.name.split(".").pop() || "jpg").toLowerCase() }); };
-    img.src = u;
-  });
-}
-
-function addFiles(files){
-  if(!state.key){ openSheet("請先貼上上傳密鑰"); return; }
-  if(!state.project || !state.category){ alert("請先選擇工程"); return; }
-  // 每張照片鎖定按下當時的工程／類別／日期／備註
-  var meta = { project: state.project, category: state.category, date: $("date").value || isoToday(), note: $("note").value.trim() };
-  var chain = Promise.resolve();
-  Array.prototype.forEach.call(files, function(f){
-    chain = chain.then(function(){ return compress(f); }).then(function(r){
-      var it = Object.assign({ uid: uid(), time: hhmmss(), created: Date.now(), status: "wait" }, meta, r);
-      state.items.push(it);
-      renderList();
-      return db.put(it);
-    });
-  });
-  chain.then(run);
-}
-
-/* ---------- 上傳 ---------- */
-function toBase64(blob){
-  return new Promise(function(res, rej){
-    var r = new FileReader();
-    r.onload = function(){ res(String(r.result).split(",")[1]); };
-    r.onerror = function(){ rej(new Error("讀檔失敗")); };
-    r.readAsDataURL(blob);
-  });
-}
-
-function run(){
-  if(state.running) return;
-  var next = state.items.filter(function(x){ return x.status === "wait"; }).sort(function(a, b){ return a.created - b.created; })[0];
-  if(!next){ renderList(); refreshCount(); return; }
-  state.running = true;
-  next.status = "up"; next.err = ""; renderList();
-  toBase64(next.blob).then(function(b64){
-    return api({ action: "upload", uid: next.uid, project: next.project, category: next.category, date: next.date,
-                 note: next.note, time: next.time, base64: b64, mimeType: next.mimeType, ext: next.ext });
-  }).then(function(j){
-    next.status = "ok"; next.name = j.name; next.done = Date.now();
-    return db.put(next);
-  }).catch(function(e){
-    next.status = "err"; next.err = e.server ? e.message : "網路不通";
-    var badKey = e.server && /密鑰/.test(e.message);
-    if(badKey) openSheet(e.message);
-    return db.put(next).then(function(){ if(!e.server || badKey) throw e; });
-  }).then(function(){
-    state.running = false; run();
-  }, function(e){
-    // 網路問題：先停，等有網路或 30 秒後自動重試；密鑰錯就等使用者改好
-    state.running = false; renderList();
-    if(!e.server) scheduleRetry();
-  });
-}
-
-var retryTimer = null;
-function scheduleRetry(){
-  clearTimeout(retryTimer);
-  retryTimer = setTimeout(retryFailed, 30000);
-}
-function retryFailed(){
-  state.items.forEach(function(x){ if(x.status === "err" || x.status === "up"){ x.status = "wait"; db.put(x); } });
-  run();
-}
-
-/* ---------- 設定 ---------- */
-function openSheet(msg){
-  $("keyInput").value = state.key;
-  $("compress").checked = state.compress;
-  $("sheetMsg").textContent = msg || "";
-  $("sheetMsg").className = "msg" + (msg ? " err" : "");
-  $("sheet").hidden = false;
-}
-$("setBtn").onclick = function(){ openSheet(); };
-$("sheet").onclick = function(e){ if(e.target === $("sheet") && state.key) $("sheet").hidden = true; };
-$("saveBtn").onclick = function(){
-  var k = $("keyInput").value.trim();
-  state.compress = $("compress").checked; LS.set("compress", state.compress);
-  if(!k){ $("sheetMsg").textContent = "請貼上密鑰"; $("sheetMsg").className = "msg err"; return; }
-  var old = state.key; state.key = k;
-  $("sheetMsg").textContent = "確認中…"; $("sheetMsg").className = "msg";
-  api({ action: "options" }).then(function(j){
-    LS.set("key", k);
-    state.options = { projects: j.projects, categories: j.categories }; LS.set("options", state.options);
-    renderOptions(); refreshCount();
-    $("sheet").hidden = true;
-    retryFailed();
-  }).catch(function(e){
-    state.key = old;
-    $("sheetMsg").textContent = e.server ? e.message : "連不上伺服器，請確認網路";
-    $("sheetMsg").className = "msg err";
-  });
-};
-$("clearBtn").onclick = function(){
-  var done = state.items.filter(function(x){ return x.status === "ok"; });
-  done.forEach(function(x){ if(x.url) URL.revokeObjectURL(x.url); db.del(x.uid); });
-  state.items = state.items.filter(function(x){ return x.status !== "ok"; });
-  renderList();
-  $("sheetMsg").textContent = "已清除 " + done.length + " 筆"; $("sheetMsg").className = "msg ok";
-};
-
-/* ---------- 事件 ---------- */
-$("camBtn").onclick = function(){ $("camInput").click(); };
-$("pickBtn").onclick = function(){ $("pickInput").click(); };
-$("camInput").onchange = $("pickInput").onchange = function(e){ var f = e.target.files; if(f && f.length) addFiles(f); e.target.value = ""; };
-$("date").onchange = function(){ $("roc").textContent = $("date").value ? roc($("date").value) : ""; refreshCount(); };
-$("retryBtn").onclick = retryFailed;
-window.addEventListener("online", retryFailed);
-document.addEventListener("visibilitychange", function(){
-  if(document.visibilityState !== "visible") return;
-  if(state.view === "inspect") K.open();   // 跨過午夜回到 APP 時清掉昨天的送出紀錄
-  if(state.view === "safety") S.open();
-  if(state.view === "material") M.open();
-  if(state.view === "check") C.open();
-  if(state.view === "weekly") W.open();
-  // 隔天打開，日期自動跳到今天
-  if($("date").dataset.auto === "1" && $("date").value !== isoToday()){ $("date").value = isoToday(); $("date").onchange(); }
-  retryFailed();
-});
-$("date").addEventListener("input", function(){ $("date").dataset.auto = $("date").value === isoToday() ? "1" : "0"; });
-
-/* ---------- 功能選單 ---------- */
-function showView(v){
-  if(["photo", "journal", "check", "inspect", "safety", "material", "weekly"].indexOf(v) < 0) v = "photo";
-  state.view = v; LS.set("view", v);
-  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
-    b.setAttribute("aria-selected", String(b.dataset.view === v));
-  });
-  Array.prototype.forEach.call(document.querySelectorAll(".view"), function(s){ s.hidden = s.id !== "view-" + v; });
-  $("photoDock").hidden = v !== "photo";
-  $("jDock").hidden = v !== "journal";
-  $("kDock").hidden = v !== "inspect";
-  $("sDock").hidden = v !== "safety";
-  $("mDock").hidden = v !== "material";
-  $("cDock").hidden = v !== "check";
-  $("wDock").hidden = v !== "weekly";
-  if(v === "journal") J.open();
-  if(v === "inspect") K.open();
-  if(v === "safety") S.open();
-  if(v === "material") M.open();
-  if(v === "check") C.open();
-  if(v === "weekly") W.open();
-}
-Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
-  b.onclick = function(){ showView(b.dataset.view); };
-});
-// PM 總覽是另一頁（pm.html，資料來自電腦排程同步到雲端的 PM 資料與各案 PDF）
-$("pmTab").onclick = function(){ location.href = "pm.html"; };
-
-/* ---------- 施工日誌 ----------
- * 表單照電腦匯出的設定產生（施工項目、工種、機具、材料）；按儲存送到後端，
- * 電腦排程再寫進施工日誌 xlsm。每次修改都先存在手機（草稿），
- * 沒網路時標記「待送出」，有網路自動補送。
- */
-var WEATHER = ["晴", "多雲", "陰", "雨", "豪雨", "颱風"];
-var SAFETY = [
-  { k: "brief",     label: "1. 實施勤前教育",         opts: ["有", "無"] },
-  { k: "newWorker", label: "2. 新進勞工保險及教育訓練", opts: ["有", "無", "無新進勞工"] },
-  { k: "ppe",       label: "3. 勞工個人防護具",         opts: ["有", "無"] },
-  { k: "special",   label: "營造業特定施工項目",       opts: ["是", "否"] }
-];
-var SPECIAL_ITEMS = ["鋼構工程", "基礎工程", "施工塔架吊裝及模板工程", "庭園、景觀工程", "防水工程", "預拌混凝土工程"];
-var NOTES = [
-  { k: "important",   label: "重要事項紀錄" },
-  { k: "supervise",   label: "監督依照設計圖說施工（含檢驗停留點及施工抽查）" },
-  { k: "material",    label: "查核材料（含施工取樣試驗紀錄）" },
-  { k: "safety",      label: "督導工地職業安全衛生事項" },
-  { k: "subcontract", label: "通知協力廠商辦理事項" },
-  { k: "notify",      label: "通知廠商辦理事項（監造報表用）" }
-];
-
-var J = {
-  cfg: null, data: null, savedAt: "", dirty: false, loading: 0, loaded: 0,
-
-  draftKey: function(){ return "jdraft." + state.project + "." + $("jDate").value; },
-  empty: function(){ return { weather: {}, notes: {}, safety: {}, qty: {}, counts: {} }; },
-
-  open: function(){
-    if(!$("jDate").value) $("jDate").value = isoToday();
-    $("jRoc").textContent = roc($("jDate").value);
-    var seq = ++J.loading;
-    J.cfg = LS.get("jcfg." + state.project, null);
-    J.loadDraftOrEmpty();
-    J.render();
-    if(!state.key){ J.loaded = seq; return; }
-    api({ action: "journalConfig", project: state.project }).then(function(j){
-      if(seq !== J.loading) return;
-      J.cfg = j.config; LS.set("jcfg." + state.project, j.config);
-      return api({ action: "journalGet", project: state.project, date: $("jDate").value });
-    }).then(function(j){
-      if(!j || seq !== J.loading) return;
-      J.loaded = seq;
-      var d = LS.get(J.draftKey(), null);
-      J.savedAt = j.entry ? j.entry.savedAt : "";
-      var base = j.entry ? Object.assign(J.empty(), j.entry.data) : J.empty();
-      if(d){
-        // 手機上有還沒送出的修改：疊在雲端已存的內容上（手機改過的欄位為準）。
-        // 不能整份取代：讀取中先點了天氣，草稿只有天氣，存檔就會把雲端的記事、數量洗掉（2026-12-09 12/8 踩過）
-        ["weather", "notes", "safety", "qty", "counts"].forEach(function(k){
-          base[k] = Object.assign({}, base[k] || {}, (d.data || {})[k] || {});
-        });
-        J.data = base; J.dirty = true;
-        LS.set(J.draftKey(), { pending: !!d.pending, data: base });
-        J.render();
-        if(d.pending) J.flush();
-        return;
+/* ============ 儲存層：只用這台裝置的 localStorage ============ */
+var Store = {
+  cache:{}, ok:true,
+  key:function(ym){ return "ledger:"+ym; },
+  probe:function(){
+    try{ localStorage.setItem("ledger:__probe","1"); localStorage.removeItem("ledger:__probe"); this.ok=true; }
+    catch(e){ this.ok=false; }
+    return this.ok;
+  },
+  readLocal:function(){
+    var out={};
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k && k.indexOf("ledger:")===0 && k!=="ledger:__probe"){
+          try{ out[k.slice(7)] = JSON.parse(localStorage.getItem(k)); }catch(e){}
+        }
       }
-      J.data = base;
-      J.dirty = false;
-      J.render();
-    }).catch(function(e){
-      if(seq === J.loading){ J.loaded = seq; J.render(); J.status(e.server ? e.message : "離線中：可以先填，存在手機，有網路再送出"); }
-    });
-  },
-
-  loadDraftOrEmpty: function(){
-    var d = LS.get(J.draftKey(), null);
-    J.data = d ? d.data : J.empty();
-    J.dirty = !!(d && d.pending);
-    J.savedAt = "";
-  },
-
-  status: function(t){ $("jStatus").textContent = t; },
-
-  // 狀態列在頁面最上面，按鈕在最下面看不到：結果直接顯示在按鈕上，幾秒後變回來
-  btn: function(t, back){
-    $("jSaveTxt").textContent = t;
-    clearTimeout(J.btnTimer);
-    if(back) J.btnTimer = setTimeout(function(){ $("jSaveTxt").textContent = "儲存日誌"; }, 4000);
-  },
-
-  statusFromState: function(){
-    if(J.dirty) J.status("有尚未送出的修改");
-    else if(J.savedAt){ var t = new Date(J.savedAt); J.status("已儲存　" + pad(t.getMonth() + 1) + "/" + pad(t.getDate()) + " " + pad(t.getHours()) + ":" + pad(t.getMinutes())); }
-    else J.status("這天還沒填");
-  },
-
-  touch: function(){
-    J.dirty = true;
-    LS.set(J.draftKey(), { pending: false, data: J.data });
-    J.status("有尚未送出的修改");
-  },
-
-  // 累計超過契約數量的工項（存檔前提醒）
-  overList: function(){
-    var out = [], map = (J.data && J.data.qty) || {};
-    ((J.cfg && J.cfg.groups) || []).forEach(function(g){
-      g.items.forEach(function(it){
-        var q = Number(String(it.qty).replace(/,/g, "")), c = J.cum(it, map);
-        if(!isNaN(q) && q > 0 && c > q + 1e-9) out.push(it.name + "：累計 " + J.fmt(c) + "／契約 " + J.fmt(q) + " " + (it.unit || ""));
-      });
-    });
+    }catch(e){}
     return out;
   },
+  loadAll:function(){ this.cache = this.readLocal(); return this.cache; },
+  save:function(ym, doc){
+    doc.updatedAt = Date.now();
+    this.cache[ym] = doc;
+    try{ localStorage.setItem(this.key(ym), JSON.stringify(doc)); }
+    catch(e){ return Promise.resolve({ok:false, code:"storage"}); }
+    return Promise.resolve({ok:true});
+  }
+};
 
-  save: function(){
-    if(J.loading !== J.loaded){ J.btn("還在讀取這天的資料，請稍候", true); return; }
-    var ov = J.overList();
-    if(ov.length && !confirm("以下工項累計超過契約數量：\n\n" + ov.join("\n") + "\n\n「本日」要填當天做的量，不是做到多少。\n確定還是要存檔嗎？")) return;
-    LS.set(J.draftKey(), { pending: true, data: J.data });
-    J.flush();
-  },
+/* ============ 狀態 ============ */
+var state = { ym: ymNow(), doc: null, view:"month", open:null };
+var saveTimer = null;
 
-  flush: function(){
-    var key = J.draftKey(), date = $("jDate").value, project = state.project, d = LS.get(key, null);
-    if(!d || !d.pending) return;
-    J.status("儲存中…");
-    J.btn("儲存中…");
-    $("jSaveBtn").disabled = true;
-    api({ action: "journalSave", project: project, date: date, data: d.data }).then(function(j){
-      LS.set(key, null);
-      J.btn("✓ 已儲存 " + roc(date), true);
-      if(key === J.draftKey()){ J.savedAt = j.savedAt; J.dirty = false; J.statusFromState(); }
-    }).catch(function(e){
-      J.btn(e.server ? "儲存失敗，請再按一次" : "已存在手機，有網路自動送出", true);
-      if(key === J.draftKey()) J.status(e.server ? "儲存失敗：" + e.message : "離線中：已存在手機，有網路會自動送出");
-    }).then(function(){ $("jSaveBtn").disabled = false; });
-  },
-
-  // 開 APP 或恢復網路時，把所有「待送出」的日誌補送（不只目前這天）
-  flushAll: function(){
-    if(!state.key) return;
-    Object.keys(localStorage).forEach(function(k){
-      var m = k.match(/^photo\.jdraft\.(.+)\.(\d{4}-\d{2}-\d{2})$/);
-      if(!m) return;
-      var d = LS.get(k.slice(6), null);
-      if(!d || !d.pending) return;
-      api({ action: "journalSave", project: m[1], date: m[2], data: d.data }).then(function(j){
-        LS.set(k.slice(6), null);
-        if(m[1] === state.project && m[2] === $("jDate").value){ J.savedAt = j.savedAt; J.dirty = false; J.statusFromState(); }
-      }).catch(function(){});
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    Store.save(state.ym, state.doc).then(function(r){
+      if(!r.ok) toast("存不進去，手機儲存空間可能滿了");
     });
-  },
+  }, 700);
+}
 
-  el: function(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; },
+/* ============ 月份切換 ============ */
+function seedFor(ym){
+  var keys = Object.keys(Store.cache).filter(function(k){ return k < ym; }).sort();
+  return keys.length ? Store.cache[keys[keys.length-1]] : null;
+}
+function openMonth(ym){
+  state.ym = ym;
+  state.open = null;
+  var raw = Store.cache[ym];
+  state.doc = raw ? normalize(raw, ym) : blankMonth(ym, seedFor(ym));
+  $("mtitle").textContent = rocLabel(ym);
+  var p = ymParts(ym);
+  $("msub").textContent = p.y + " / " + pad2(p.m) + " · " + daysIn(ym) + " 天";
+  $("incPlanIn").value = state.doc.income.plan || "";
+  $("incActIn").value  = state.doc.income.actual || "";
+  $("loanPlanIn").value = state.doc.income.loanPlan || "";
+  $("loanActIn").value  = state.doc.income.loanActual || "";
+  renderLedger();
+  updateNumbers();
+}
 
-  chips: function(opts, get, set){
-    var box = J.el("div", "chips");
-    opts.forEach(function(o){
-      var b = J.el("button", "", o);
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(get() === o));
-      b.onclick = function(){
-        set(get() === o ? "" : o); J.touch();
-        Array.prototype.forEach.call(box.children, function(x){ x.setAttribute("aria-pressed", String(get() === x.textContent)); });
-      };
-      box.appendChild(b);
+/* ============ 渲染：科目列 ============ */
+function renderLedger(){
+  var host = $("ledger");
+  host.textContent = "";
+  state.doc.items.forEach(function(it, idx){
+    var row = document.createElement("div");
+    row.className = "row";
+    row.dataset.key = it.key;
+
+    var head = document.createElement("button");
+    head.className = "rowhead";
+    head.setAttribute("aria-expanded","false");
+    head.innerHTML =
+      '<div class="rname"><b></b><span></span></div>' +
+      '<div class="rval"><b class="num"></b><span class="chip"></span></div>' +
+      '<div class="caret">›</div>';
+    head.querySelector(".rname b").textContent = it.name;
+    row.appendChild(head);
+
+    var ed = document.createElement("div");
+    ed.className = "editor";
+    ed.hidden = true;
+    ed.innerHTML =
+      '<div class="fld"><label>預定</label><input class="in-plan" inputmode="numeric" type="text"></div>' +
+      '<div class="fld"><label>實際</label><input class="in-actual" inputmode="numeric" type="text"></div>' +
+      '<div class="hint"></div>' +
+      '<div class="subs"><div class="lbl">明細</div><div class="sublist"></div>' +
+      '<button class="addsub">＋ 新增一筆明細</button></div>';
+    row.appendChild(ed);
+
+    var planIn = ed.querySelector(".in-plan");
+    var actIn  = ed.querySelector(".in-actual");
+    planIn.value = it.plan || "";
+    actIn.value  = it.actual || "";
+
+    planIn.addEventListener("input", function(){ it.plan = parseNum(planIn.value); updateNumbers(); scheduleSave(); });
+    actIn.addEventListener("input", function(){ it.actual = parseNum(actIn.value); updateNumbers(); scheduleSave(); });
+
+    ed.querySelector(".addsub").addEventListener("click", function(){
+      it.subs.push({id:uid(), name:"", amount:0});
+      renderSubs(row, it);
+      updateNumbers(); scheduleSave();
+      var boxes = row.querySelectorAll(".sub input.n");
+      if(boxes.length) boxes[boxes.length-1].focus();
     });
-    return box;
-  },
 
-  numRow: function(name, sub, unit, map, key){
-    var row = J.el("div", "qty");
-    var nm = J.el("div", "nm", name);
-    if(sub) nm.appendChild(J.el("i", "", sub));
-    var inp = J.el("input");
-    inp.type = "text"; inp.inputMode = "decimal"; inp.placeholder = "—";
-    inp.value = map[key] != null ? map[key] : "";
-    inp.oninput = function(){
-      var v = inp.value.replace(/[^\d.]/g, "");
-      if(v !== inp.value) inp.value = v;
-      if(v === "") delete map[key]; else map[key] = Number(v);
-      J.touch(); J.updateCounts();
-    };
-    row.append(nm, inp, J.el("span", "u", unit || ""));
-    row.dataset.search = (name + " " + (sub || "")).toLowerCase();
-    return row;
-  },
+    head.addEventListener("click", function(){
+      var opening = ed.hidden;
+      // 收合其他列
+      Array.prototype.forEach.call(host.children, function(r){
+        r.classList.remove("open");
+        var e = r.querySelector(".editor"); if(e) e.hidden = true;
+        var h = r.querySelector(".rowhead"); if(h) h.setAttribute("aria-expanded","false");
+      });
+      if(opening){
+        ed.hidden = false; row.classList.add("open");
+        head.setAttribute("aria-expanded","true");
+        state.open = it.key;
+        row.scrollIntoView({block:"nearest", behavior:"smooth"});
+      } else { state.open = null; }
+    });
 
-  // 施工項目一列：項目（項次）｜本日（輸入）｜累計（這天之前 Excel 已有的＋本日）｜合約數量
-  fmt: function(v){
-    var r = Math.round(v * 1000) / 1000;
-    return r.toLocaleString("en-US", { maximumFractionDigits: 3 });
-  },
-  cum: function(it, map){
-    var date = $("jDate").value, sum = 0, h = it.hist || {};
-    Object.keys(h).forEach(function(k){ if(k < date) sum += h[k]; });
-    return sum + (it.auto ? (h[date] || 0) : (map[it.key] || 0));
-  },
-  itemRow: function(it, map){
-    var row = J.el("div", "qty it");
-    var nm = J.el("div", "nm", it.name);
-    nm.appendChild(J.el("i", "", it.no));
-    var cum = J.el("div", "cum");
-    var q = Number(String(it.qty).replace(/,/g, ""));
-    var con = J.el("div", "cum", isNaN(q) ? it.qty : J.fmt(q));
-    con.appendChild(J.el("small", "", it.unit));
-    var msg = J.el("div", "ovmsg"); msg.hidden = true;
-    var paint = function(){
-      var c = J.cum(it, map);
-      cum.textContent = J.fmt(c);
-      cum.appendChild(J.el("small", "", it.unit));
-      var over = !isNaN(q) && q > 0 && c > q + 1e-9;
-      cum.classList.toggle("over", over);
-      msg.hidden = !over;
-      if(over) msg.textContent = "⚠ 累計超過契約數量 " + J.fmt(c - q) + " " + (it.unit || "");
-    };
-    var mid;
-    if(it.auto){
-      mid = J.el("div", "auto", "自動");
-      mid.title = "Excel 以公式自動計算";
-    } else {
-      mid = J.el("input");
-      mid.type = "text"; mid.inputMode = "decimal"; mid.placeholder = "—";
-      mid.value = map[it.key] != null ? map[it.key] : "";
-      mid.oninput = function(){
-        var v = mid.value.replace(/[^\d.]/g, "");
-        if(v !== mid.value) mid.value = v;
-        if(v === "") delete map[it.key]; else map[it.key] = Number(v);
-        J.touch(); J.updateCounts(); paint();
-      };
+    host.appendChild(row);
+    renderSubs(row, it);
+  });
+}
+
+function renderSubs(row, it){
+  var list = row.querySelector(".sublist");
+  list.textContent = "";
+  it.subs.forEach(function(s){
+    var line = document.createElement("div");
+    line.className = "sub";
+    line.innerHTML = '<input class="n" type="text" placeholder="項目名稱">' +
+                     '<input class="a" inputmode="numeric" type="text" placeholder="0">' +
+                     '<button class="del" aria-label="刪除這筆">×</button>';
+    var n = line.querySelector(".n"), a = line.querySelector(".a");
+    n.value = s.name; a.value = s.amount || "";
+    n.addEventListener("input", function(){ s.name = n.value; scheduleSave(); });
+    a.addEventListener("input", function(){ s.amount = parseNum(a.value); updateNumbers(); scheduleSave(); });
+    line.querySelector(".del").addEventListener("click", function(){
+      it.subs = it.subs.filter(function(x){ return x.id!==s.id; });
+      renderSubs(row, it); updateNumbers(); scheduleSave();
+    });
+    list.appendChild(line);
+  });
+  var actIn = row.querySelector(".in-actual");
+  var hint  = row.querySelector(".hint");
+  if(it.subs.length){
+    actIn.disabled = true;
+    actIn.value = itemActual(it);
+    hint.textContent = "有明細時，實際金額自動加總 " + it.subs.length + " 筆。";
+  } else {
+    actIn.disabled = false;
+    actIn.value = it.actual || "";
+    hint.textContent = "沒有明細時，直接填實際金額就好。";
+  }
+}
+
+/* ============ 更新數字（不重建 DOM，保住輸入焦點） ============ */
+function updateNumbers(){
+  var doc = state.doc, t = totals(doc);
+
+  $("balance").textContent = money(t.balance);
+  $("balance").style.color = t.balance < 0 ? "var(--over)" : "var(--under)";
+  var base = t.balance < 0
+    ? "本月透支 " + money(Math.abs(t.balance)) + " 元"
+    : "本月結餘 " + money(t.balance) + " 元";
+  $("balanceSub").textContent = t.loanActual > 0
+    ? base + "　已含借貸 " + money(t.loanActual)
+    : base;
+
+  var pct = t.expPlan > 0 ? Math.min(t.expActual / t.expPlan, 1) : 0;
+  var barEl = $("bar");
+  barEl.classList.toggle("over", t.expActual > t.expPlan);
+  barEl.firstElementChild.style.width = (pct*100).toFixed(1) + "%";
+  var diff = t.expPlan - t.expActual;
+  $("barSub").textContent = t.expPlan > 0
+    ? "支出已用 " + Math.round(t.expActual/t.expPlan*100) + "%　" +
+      (diff >= 0 ? "還有 " + money(diff) : "超出 " + money(-diff)) + " 元"
+    : "尚未設定預定支出";
+
+  $("incPlan").textContent   = money(t.incPlan);
+  $("incActual").textContent = money(t.incActual);
+  $("loanPlan").textContent  = money(t.loanPlan);
+  $("loanActual").textContent= money(t.loanActual);
+  $("expPlan").textContent   = money(t.expPlan);
+  $("expActual").textContent = money(t.expActual);
+
+  var host = $("ledger");
+  doc.items.forEach(function(it, i){
+    var row = host.children[i]; if(!row) return;
+    var act = itemActual(it);
+    var d = parseNum(it.plan) - act;
+    row.querySelector(".rname span").textContent = "預定 " + money(it.plan);
+    row.querySelector(".rval b").textContent = money(act);
+    var chip = row.querySelector(".chip");
+    chip.textContent = signed(d);
+    chip.className = "chip " + (d === 0 ? "zero" : d > 0 ? "pos" : "neg");
+    if(it.subs.length){
+      var ai = row.querySelector(".in-actual");
+      if(ai && document.activeElement !== ai) ai.value = act;
     }
-    row.append(nm, mid, cum, con, msg);
-    paint();
-    row.dataset.search = (it.name + " " + it.no).toLowerCase();
-    return row;
-  },
+  });
 
-  updateCounts: function(){
-    Array.prototype.forEach.call(document.querySelectorAll("details.grp"), function(g){
-      var n = Array.prototype.filter.call(g.querySelectorAll(".qty input"), function(i){ return i.value !== ""; }).length;
-      g.querySelector("summary .n").textContent = n ? "已填 " + n : "";
+  // 生活費配額
+  var life = doc.items.filter(function(x){ return x.key===LIFE_KEY; })[0];
+  var budget = life ? parseNum(life.plan) : 0;
+  var used   = life ? itemActual(life) : 0;
+  var dim    = daysIn(doc.ym);
+  var today  = new Date();
+  var isThis = (today.getFullYear()+"-"+pad2(today.getMonth()+1)) === doc.ym;
+  var daysLeft = isThis ? Math.max(dim - today.getDate() + 1, 0)
+                        : (doc.ym > ymNow() ? dim : 0);
+  var left = budget - used;
+  $("qDay").textContent  = money(dim ? budget/dim : 0);
+  $("qLeft").textContent = money(left);
+  $("qLeft").style.color = left < 0 ? "var(--over)" : "";
+  $("qLeftU").textContent = "剩餘 " + daysLeft + " 天";
+  $("qRest").textContent = daysLeft > 0 ? money(left/daysLeft) : "—";
+  $("qRest").style.color = (daysLeft > 0 && left < 0) ? "var(--over)" : "";
+}
+
+/* ============ 歷史 ============ */
+function renderHistory(){
+  var host = $("history");
+  host.textContent = "";
+  var yms = Object.keys(Store.cache).sort().slice(-24);
+  if(!yms.length){
+    host.innerHTML = '<div class="empty">還沒有任何紀錄。<br>回到「本月」開始記第一筆吧。</div>';
+    return;
+  }
+  var rows = yms.map(function(ym){
+    var t = totals(normalize(Store.cache[ym], ym));
+    return {ym:ym, t:t};
+  });
+  var max = rows.reduce(function(m,r){ return Math.max(m, r.t.expActual, r.t.expPlan); }, 1);
+
+  rows.reverse().forEach(function(r){
+    var over = r.t.expActual > r.t.expPlan;
+    var d = r.t.expPlan - r.t.expActual;
+    var btn = document.createElement("button");
+    btn.className = "hrow";
+    btn.innerHTML =
+      '<span class="hm"></span>' +
+      '<span class="track"><i class="actual"></i><i class="plan"></i></span>' +
+      '<span class="hv"><b></b><span></span></span>';
+    btn.querySelector(".hm").textContent = rocShort(r.ym);
+    var act = btn.querySelector(".actual");
+    act.style.width = Math.max(r.t.expActual / max * 100, 0.6) + "%";
+    if(over) act.classList.add("over");
+    btn.querySelector(".plan").style.left = (r.t.expPlan / max * 100) + "%";
+    btn.querySelector(".hv b").textContent = money(r.t.expActual);
+    var sp = btn.querySelector(".hv span");
+    sp.textContent = signed(d);
+    sp.style.color = d === 0 ? "var(--ink3)" : d > 0 ? "var(--under)" : "var(--over)";
+    btn.addEventListener("click", function(){ openMonth(r.ym); setView("month"); });
+    host.appendChild(btn);
+  });
+}
+
+/* ============ 檢視切換 ============ */
+function setView(v){
+  state.view = v;
+  ["month","history","backup"].forEach(function(k){
+    $("view-"+k).hidden = (k !== v);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
+    b.setAttribute("aria-current", b.dataset.view === v ? "true" : "false");
+  });
+  document.querySelector(".mwrap").hidden = (v !== "month");
+  if(v === "history") renderHistory();
+  window.scrollTo(0,0);
+}
+
+/* ============ 匯出／匯入 ============ */
+function buildCsv(){
+  var lines = ["月份,項目,預定,實際,差額"];
+  Object.keys(Store.cache).sort().forEach(function(ym){
+    var doc = normalize(Store.cache[ym], ym);
+    var t = totals(doc);
+    lines.push([rocShort(ym),"收入",t.incPlan,t.incActual,t.incActual-t.incPlan].join(","));
+    lines.push([rocShort(ym),"借貸收入",t.loanPlan,t.loanActual,t.loanActual-t.loanPlan].join(","));
+    doc.items.forEach(function(it){
+      var a = itemActual(it);
+      lines.push([rocShort(ym),'"'+it.name+'"',it.plan,a,it.plan-a].join(","));
+      it.subs.forEach(function(s){
+        lines.push([rocShort(ym),'"　└ '+String(s.name||"未命名").replace(/"/g,"")+'"',"",s.amount,""].join(","));
+      });
     });
-  },
+    lines.push([rocShort(ym),"支出合計",t.expPlan,t.expActual,t.expPlan-t.expActual].join(","));
+    lines.push([rocShort(ym),"結餘(含借貸)","","",t.balance].join(","));
+    lines.push([rocShort(ym),"不含借貸的結餘","","",t.ownBalance].join(","));
+  });
+  return "﻿" + lines.join("\r\n");
+}
+async function offer(filename, text){
+  var type = /\.csv$/i.test(filename) ? "text/csv;charset=utf-8" : "application/json;charset=utf-8";
+  var blob = new Blob([text], {type:type});
 
-  section: function(body, title, en){
-    var h = J.el("h2", "sec", title + " "); h.appendChild(J.el("em", "", en)); body.appendChild(h);
-    var c = J.el("div", "card pad"); body.appendChild(c); return c;
-  },
-
-  render: function(){
-    var body = $("jBody"); body.innerHTML = "";
-    var cfg = J.cfg, d = J.data || (J.data = J.empty());
-    ["weather", "notes", "safety", "qty", "counts"].forEach(function(k){ if(!d[k]) d[k] = {}; });
-
-    if(!cfg){
-      var c = J.el("div", "card soon");
-      c.append(J.el("b", "", "這個工程還沒設定施工日誌"),
-               J.el("p", "", "要在電腦的「日誌設定.json」指定這個工程的施工日誌 xlsm，電腦排程會把施工項目清單送過來。"));
-      body.appendChild(c);
-      $("jDock").hidden = true;
-      J.status(state.key ? "" : "請先到設定貼上密鑰");
+  // iPhone 優先用系統分享單：可存到「檔案」、iCloud、或傳給自己
+  try{
+    var file = new File([blob], filename, {type:type});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:filename});
       return;
     }
-    $("jDock").hidden = state.view !== "journal";
-    if($("jDate").value < cfg.start){
-      body.appendChild(J.el("div", "warn", "這天在開工日（" + roc(cfg.start) + "）之前，電腦匯入時會找不到這一天。"));
-    }
-
-    // 天氣
-    var w = J.section(body, "天氣", "WEATHER");
-    [["am", "上午"], ["pm", "下午"]].forEach(function(p){
-      var r = J.el("div", "jrow"); r.appendChild(J.el("div", "lab", p[1]));
-      r.appendChild(J.chips(WEATHER, function(){ return d.weather[p[0]] || ""; }, function(v){ d.weather[p[0]] = v; }));
-      w.appendChild(r);
-    });
-
-    // 施工項目本日完成數量
-    var q = J.section(body, "施工項目　本日完成數量", "QUANTITY");
-    var s = J.el("input", "search"); s.type = "search"; s.placeholder = "搜尋項目，例：鋼筋、模板";
-    q.appendChild(s);
-    var groups = [];
-    cfg.groups.forEach(function(g){
-      var det = J.el("details", "grp");
-      var sm = J.el("summary", "", g.name); sm.appendChild(J.el("span", "n", ""));
-      det.appendChild(sm);
-      var hd = J.el("div", "qhead");
-      hd.append(J.el("span", "", "項目"), J.el("span", "", "本日"), J.el("span", "", "累計"), J.el("span", "", "合約"));
-      det.appendChild(hd);
-      g.items.forEach(function(it){ det.appendChild(J.itemRow(it, d.qty)); });
-      // 只有一組（新版日誌全部項目放「發包」）就直接展開，免得以為沒有項目可填
-      if(cfg.groups.length === 1 || g.items.some(function(it){ return d.qty[it.key] != null; })) det.open = true;
-      q.appendChild(det); groups.push(det);
-    });
-    s.oninput = function(){
-      var t = s.value.trim().toLowerCase();
-      groups.forEach(function(det){
-        var any = false;
-        Array.prototype.forEach.call(det.querySelectorAll(".qty"), function(r){
-          var hit = !t || r.dataset.search.indexOf(t) >= 0; r.hidden = !hit; any = any || hit;
-        });
-        det.hidden = !any;
-        if(t) det.open = any;
-      });
-    };
-
-    // 出工、機具、材料
-    [["出工人數", "LABOR", cfg.labor, "人"], ["機具使用", "MACHINE", cfg.machines, "台"], ["材料", "MATERIAL", cfg.materials, ""]].forEach(function(x){
-      if(!x[2] || !x[2].length) return;
-      var c = J.section(body, x[0], x[1]);
-      x[2].forEach(function(it){ c.appendChild(J.numRow(it.name, "", it.unit || x[3], d.counts, it.key)); });
-    });
-
-    // 職安
-    var z = J.section(body, "職業安全衛生", "SAFETY");
-    SAFETY.forEach(function(f){
-      var r = J.el("div", "jrow"); r.appendChild(J.el("div", "lab", f.label));
-      r.appendChild(J.chips(f.opts, function(){ return d.safety[f.k] || ""; }, function(v){ d.safety[f.k] = v; }));
-      z.appendChild(r);
-    });
-    ["specialA", "specialB"].forEach(function(k, i){
-      var r = J.el("div", "jrow"); r.appendChild(J.el("div", "lab", "特定施工項目" + "AB"[i]));
-      var sel = J.el("select", "sel"); sel.appendChild(new Option("—", ""));
-      SPECIAL_ITEMS.forEach(function(o){ sel.appendChild(new Option(o, o)); });
-      sel.value = d.safety[k] || "";
-      sel.onchange = function(){ d.safety[k] = sel.value; J.touch(); };
-      r.appendChild(sel); z.appendChild(r);
-    });
-    var ro = J.el("div", "jrow"); ro.appendChild(J.el("div", "lab", "其他事項"));
-    var ta0 = J.el("textarea", "note"); ta0.value = d.safety.other || "";
-    ta0.oninput = function(){ d.safety.other = ta0.value; J.touch(); };
-    ro.appendChild(ta0); z.appendChild(ro);
-
-    // 記事
-    var n = J.section(body, "記事", "NOTES");
-    NOTES.forEach(function(f){
-      var r = J.el("div", "jrow"); r.appendChild(J.el("div", "lab", f.label));
-      var ta = J.el("textarea", "note"); ta.value = d.notes[f.k] || "";
-      ta.oninput = function(){ d.notes[f.k] = ta.value; J.touch(); };
-      r.appendChild(ta); n.appendChild(r);
-    });
-
-    body.appendChild(J.el("div", "today", "按「儲存日誌」後，電腦開著時約 60 分鐘內寫進「" + cfg.workbook + "」；Excel 正開著這個檔時，關掉後才會寫入。"));
-    J.updateCounts();
-    J.statusFromState();
+  }catch(e){
+    if(e && e.name === "AbortError") return;   // 使用者自己取消
   }
-};
 
-$("jDate").onchange = function(){ J.open(); };
-$("jSaveBtn").onclick = function(){ J.save(); };
-window.addEventListener("online", function(){ J.flushAll(); });
+  // 電腦或舊版瀏覽器：直接下載
+  try{
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename; a.style.display = "none";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1500);
+    toast("已匯出 " + filename);
+    return;
+  }catch(e){}
 
-/* ---------- 抽查驗紀錄 ----------
- * 範本清單由電腦從 Word 範本匯出。填寫中的表單（含照片）存在手機的 IndexedDB 當草稿，
- * 關掉 APP 也不會不見。送出後變成一筆「待送」：先一張張傳照片，最後存表單，
- * 電腦看到表單才照範本產生 Word。沒網路就排隊，有網路自動補送。
- */
-function makeInspector(o){
-// 表單欄位：[標題, 欄位, 提示]（提示 null＝用範本的預設抽查項目）
-var F = o.fields || [
-  ["分項工程名稱", "subItem", "例：擋土牆"],
-  ["檢查位置", "location", "例：Ⅰ工區 0K+120"],
-  ["施工抽查項目（照片說明用）", "subject", null],
-  ["抽查內容（照片說明用，每張都套用）", "content", "例：鋼筋間距 15cm、搭接長度符合"]
-];
-var NEED = o.need || ["location", "請填檢查位置"];      // 必填欄位，也顯示在送出紀錄
-var KEEP = o.keep || ["subItem", "location", "stage"];   // 送出後下一張沿用
-var K = {
-  tpls: LS.get(o.tplKey, []), draft: null, jobs: [], running: false, timer: null, saveTimer: null,
-
-  list: function(){ return K.tpls.filter(function(t){ return !t.project || t.project === state.project; }); },
-  tpl: function(){ var id = K.draft && K.draft.template; return K.list().filter(function(t){ return t.id === id; })[0] || null; },
-  draftId: function(){ return o.draftPrefix + state.project; },
-
-  blank: function(t, keep){
-    keep = keep || {};
-    var d = {
-      uid: K.draftId(), kind: "draft", project: state.project,
-      template: t ? t.id : "", date: o.defaultDate ? o.defaultDate() : isoToday(), number: "", stage: "",
-      subject: t ? t.subject : "",
-      results: t ? t.items.map(function(){ return { actual: "", result: "" }; }) : [],
-      photos: []
-    };
-    F.forEach(function(f){ if(f[1] !== "subject") d[f[1]] = ""; });
-    KEEP.forEach(function(k){ d[k] = keep[k] || ""; });
-    if(o.defaults) o.defaults(d);
-    return d;
-  },
-
-  open: function(){
-    kdb.all().then(function(all){
-      // 送出紀錄每天 0 點清掉：已完成且不是今天送完的就刪（等待中、失敗的保留到送成功）
-      var midnight = new Date(); midnight.setHours(0, 0, 0, 0);
-      var cutoff = midnight.getTime();
-      all = all.filter(function(x){
-        if(x.kind === "job" && (x.type || "抽查") === o.kind && x.status === "ok" && (x.done || x.created) < cutoff){ kdb.del(x.uid); return false; }
-        return true;
-      });
-      K.jobs = all.filter(function(x){ return x.kind === "job" && (x.type || "抽查") === o.kind && x.project === state.project; })
-                  .sort(function(a, b){ return b.created - a.created; });
-      K.draft = all.filter(function(x){ return x.uid === K.draftId(); })[0] || null;
-      if(!K.draft || !K.tpl()) K.draft = K.blank(K.list()[0], K.draft || {});
-      K.refreshDefaults();
-      K.render();
-    });
-    if(!state.key) return;
-    api({ action: "inspectTemplates", kind: o.kind }).then(function(j){
-      var changed = JSON.stringify(j.templates) !== JSON.stringify(K.tpls);
-      K.tpls = j.templates || []; LS.set(o.tplKey, K.tpls);
-      if(changed && K.draft){
-        if(!K.tpl()) K.draft = K.blank(K.list()[0], K.draft);
-        K.render();
-      }
-    }).catch(function(){});
-  },
-
-  save: function(){
-    clearTimeout(K.saveTimer);
-    K.saveTimer = setTimeout(function(){ if(K.draft) kdb.put(K.draft); }, 300);
-  },
-
-  // 草稿帶過夜時：檢查日期換成今天（今天手動改過就不動）；施工抽查項目沒手動改過就跟著範本
-  refreshDefaults: function(){
-    var d = K.draft, t = K.tpl();
-    if(!d) return;
-    if(d.dateSetOn !== isoToday()) d.date = o.defaultDate ? o.defaultDate() : isoToday();
-    if(t && !d.subjectEdited) d.subject = t.subject;
-    if(o.defaults) o.defaults(d);
-  },
-
-  field: function(box, label, key, ph, type){
-    var l = J.el("label", "kfield"); l.appendChild(J.el("span", "", label));
-    var i = J.el(type === "textarea" ? "textarea" : "input"); if(type !== "textarea") i.type = type || "text"; else i.rows = 4;
-    i.value = K.draft[key] || ""; if(ph) i.placeholder = ph;
-    i.oninput = function(){
-      K.draft[key] = i.value;
-      if(key === "date") K.draft.dateSetOn = isoToday();
-      if(key === "subject") K.draft.subjectEdited = true;
-      if(key === "start") K.draft.startEdited = true;
-      K.save();
-    };
-    l.appendChild(i); box.appendChild(l); return i;
-  },
-
-  render: function(){
-    var body = $(o.body); body.innerHTML = "";
-    var d = K.draft, t = K.tpl();
-    if(!K.list().length){
-      var c = J.el("div", "card soon");
-      c.append(J.el("b", "", o.emptyTitle || "還沒有抽查範本"),
-               J.el("p", "", state.key ? (o.emptyText || "電腦排程會把「抽查範本」資料夾裡的 Word 範本清單送過來，請稍候或確認電腦有開著。") : "請先到設定貼上密鑰。"));
-      body.appendChild(c); $(o.dock).hidden = true; K.renderJobs(body); return;
-    }
-    $(o.dock).hidden = state.view !== o.view;
-
-    // 範本與基本資料
-    var a = J.section(body, o.sectionLabel || "抽查表", "FORM");
-    var l0 = J.el("label", "kfield"); l0.appendChild(J.el("span", "", o.formLabel || "抽查紀錄表"));
-    var sel = J.el("select");
-    K.list().forEach(function(x){ sel.appendChild(new Option(x.title, x.id)); });
-    sel.value = d.template;
-    sel.onchange = function(){
-      var nt = K.list().filter(function(x){ return x.id === sel.value; })[0];
-      var keepPhotos = d.photos;
-      K.draft = K.blank(nt, d); K.draft.photos = keepPhotos; K.draft.date = d.date; K.draft.dateSetOn = d.dateSetOn; K.draft.number = d.number; K.draft.content = d.content;
-      K.save(); K.render();
-    };
-    l0.appendChild(sel); a.appendChild(l0);
-    var di = K.field(a, o.dateLabel || "檢查日期", "date", "", "date");
-    di.onchange = o.defaults ? function(){ di.oninput(); o.defaults(K.draft); K.save(); K.render(); } : di.oninput;
-    // 編號由電腦產生紀錄表時自動編（同工程、同抽查表流水號），手機不用填
-    var nb = J.el("div", "kfield"); nb.hidden = !!o.noNumber; nb.appendChild(J.el("span", "", "編號"));
-    nb.appendChild(J.el("div", "", "自動編號：" + ((t && t.prefix) || "鋼筋") + "-" + roc(d.date || isoToday()) + "-流水號（例：" + ((t && t.prefix) || "鋼筋") + "-" + roc(d.date || isoToday()) + "-001）"));
-    a.appendChild(nb);
-    F.forEach(function(f){ K.field(a, f[0], f[1], f[2] === null ? (t ? t.subject : "") : f[2], f[3]); });
-    // 施工流程、抽查項目（實際情形、○╳／）不在手機填：印出來手寫（使用者 2026-10-01 要求）
-
-    // 查證照片
-    var p = J.section(body, o.photoTitle || "施工品質查證照片", "PHOTO");
-    d.photos.forEach(function(ph, i){
-      var row = J.el("div", "kphoto");
-      var img = J.el("img"); img.alt = ""; img.src = ph.url || (ph.url = URL.createObjectURL(ph.blob));
-      var cap = J.el("input"); cap.value = ph.caption || ""; cap.placeholder = o.capHint || "這張另外寫（空白＝用上面的抽查內容）"; cap.hidden = !!o.maxPhotos;
-      cap.oninput = function(){ ph.caption = cap.value; K.save(); };
-      var del = J.el("button", "", "✕"); del.type = "button"; del.setAttribute("aria-label", "移除照片");
-      del.onclick = function(){ d.photos.splice(i, 1); K.save(); K.render(); };
-      row.append(img, cap, del); p.appendChild(row);
-    });
-    if(o.maxPhotos) p.appendChild(J.el("div", "today", "已選 " + d.photos.length + " 張，最多 " + o.maxPhotos + " 張。"));
-    else if(!d.photos.length) p.appendChild(J.el("div", "today", "範本有 " + (t.photoRows || 0) + " 格照片，超過會自動加頁。"));
-    var pb = J.el("div", "row2 k");
-    var cam = J.el("button", "btn", "📷 拍照"), pick = J.el("button", "btn", "🖼 相簿");
-    cam.type = pick.type = "button";
-    cam.onclick = function(){ $(o.cam).click(); };
-    pick.onclick = function(){ $(o.pick).click(); };
-    pb.append(cam, pick); p.appendChild(pb);
-
-    K.renderJobs(body);
-  },
-
-  // 拍攝日期：壓縮後照片裡的拍攝資訊會不見，所以先從原檔讀出來（找 EXIF 的 2026:10:02 這種字串），讀不到就用檔案時間
-  takenDate: function(f){
-    var fallback = function(){
-      var t = new Date(f.lastModified || Date.now());
-      return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate());
-    };
-    if(!f.slice || !f.arrayBuffer) return Promise.resolve(fallback());
-    return f.slice(0, 262144).arrayBuffer().then(function(buf){
-      var b = new Uint8Array(buf), s = "";
-      for(var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
-      var m = s.match(/(\d{4}):(\d{2}):(\d{2}) \d{2}:\d{2}:\d{2}/);
-      return m && m[1] > "1990" ? m[1] + "-" + m[2] + "-" + m[3] : fallback();
-    }).catch(fallback);
-  },
-
-  addPhotos: function(files){
-    K.busy = (K.busy || 0) + 1;            // 照片處理中，先別送出
-    var chain = Promise.resolve(), over = false;
-    Array.prototype.forEach.call(files, function(f){
-      var taken;
-      chain = chain.then(function(){
-        if(o.maxPhotos && K.draft.photos.length >= o.maxPhotos){ over = true; return; }
-        return K.takenDate(f).then(function(t){ taken = t; return compress(f); }).then(function(r){
-          K.draft.photos.push({ blob: r.blob, caption: "", taken: taken });
-        });
-      });
-    });
-    chain.then(function(){ kdb.put(K.draft); K.render(); if(over) alert("最多 " + o.maxPhotos + " 張照片，多的沒有加入"); }, function(){}).then(function(){ K.busy--; });
-  },
-
-  renderJobs: function(body){
-    if(!K.jobs.length) return;
-    var c = J.section(body, "送出紀錄", "SENT");
-    c.className = "card";
-    var list = J.el("div", "list"); c.appendChild(list);
-    K.jobs.slice(0, 20).forEach(function(j){
-      var row = J.el("div", "item");
-      var m = J.el("div", "m");
-      var tt = K.tpls.filter(function(x){ return x.id === j.data.template; })[0];
-      m.append(J.el("div", "n", roc(j.date) + "　" + (tt ? tt.title : j.data.template)),
-               J.el("div", "d", (j.err ? j.err + "　" : "") + String(j.data[NEED[0]] || "").slice(0, 24) + "・照片 " + j.data.photos.length + " 張"));
-      var chip = J.el("span", "chip " + j.status, STATUS[j.status]);
-      row.append(m, chip); list.appendChild(row);
-    });
-    if(K.jobs.some(function(j){ return j.status === "err"; })){
-      var rb = J.el("button", "retry", "重試失敗的紀錄"); rb.type = "button";
-      rb.onclick = function(){ K.retry(); }; c.appendChild(rb);
-    }
-  },
-
-  submit: function(){
-    if(K.busy){ alert("照片處理中，請稍候再送出"); return; }
-    var d = K.draft, t = K.tpl();
-    if(!t){ alert("請先選" + (o.formLabel || "抽查紀錄表")); return; }
-    if(!String(d[NEED[0]] || "").trim()){ alert(NEED[1]); return; }
-    var now = new Date();
-    var id = roc(d.date) + "-" + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds()) + "-" + Math.random().toString(36).slice(2, 6);
-    var job = {
-      uid: id, kind: "job", type: o.kind, project: state.project, date: d.date, created: Date.now(), status: "wait",
-      blobs: d.photos.map(function(ph){ return ph.blob; }), uploaded: d.photos.map(function(){ return false; }),
-      data: {
-        template: d.template, number: "", stage: "", subject: d.subject, content: d.content || "",
-        results: [],   // 印出來手寫
-        photos: d.photos.map(function(ph, i){ return { file: "photo" + (i + 1) + ".jpg", caption: ph.caption || "", taken: ph.taken || "" }; })
-      }
-    };
-    F.forEach(function(f){ if(f[1] !== "subject" && f[1] !== "content") job.data[f[1]] = d[f[1]] || ""; });
-    kdb.put(job).then(function(){
-      K.jobs.unshift(job);
-      // 新的一張：保留範本、分項、位置、流程，清掉結果與照片
-      K.draft = K.blank(t, d);
-      kdb.put(K.draft);
-      K.render();
-      window.scrollTo(0, 0);
-      K.run();
-    });
-  },
-
-  run: function(){
-    if(K.running || !state.key) return;
-    kdb.all().then(function(all){
-      var job = all.filter(function(x){ return x.kind === "job" && (x.type || "抽查") === o.kind && x.status === "wait"; })
-                   .sort(function(a, b){ return a.created - b.created; })[0];
-      if(!job) return;
-      K.running = true;
-      K.setStatus(job, "up", "");
-      var i = 0;
-      var next = function(){
-        while(i < job.blobs.length && job.uploaded[i]) i++;
-        if(i < job.blobs.length){
-          var idx = i;
-          return toBase64(job.blobs[idx]).then(function(b64){
-            return api({ action: "inspectPhoto", kind: o.kind, project: job.project, id: job.uid, idx: idx + 1, base64: b64 });
-          }).then(function(){ job.uploaded[idx] = true; return kdb.put(job); }).then(next);
-        }
-        return api({ action: "inspectSave", kind: o.kind, project: job.project, id: job.uid, date: job.date, data: job.data });
-      };
-      next().then(function(){
-        // 送完就把照片從手機的待送資料裡拿掉，省空間（照片已在雲端）
-        job.blobs = []; job.status = "ok"; job.err = ""; job.done = Date.now();
-        return kdb.put(job);
-      }).then(function(){ K.running = false; K.sync(job); K.run(); }, function(e){
-        job.status = "err"; job.err = e.server ? e.message : "網路不通";
-        kdb.put(job); K.running = false; K.sync(job);
-        if(!e.server){ clearTimeout(K.timer); K.timer = setTimeout(K.retry, 30000); }
-      });
-    });
-  },
-
-  setStatus: function(job, s, err){ job.status = s; job.err = err; K.sync(job); },
-  sync: function(job){
-    var i = -1;
-    K.jobs.forEach(function(x, k){ if(x.uid === job.uid) i = k; });
-    if(i >= 0) K.jobs[i] = job;
-    if(state.view === o.view && job.project === state.project) K.render();
-  },
-  retry: function(){
-    kdb.all().then(function(all){
-      var ps = all.filter(function(x){ return x.kind === "job" && (x.type || "抽查") === o.kind && (x.status === "err" || x.status === "up"); })
-                  .map(function(x){ x.status = "wait"; return kdb.put(x); });
-      return Promise.all(ps);
-    }).then(function(){ if(state.view === o.view) K.open(); K.run(); });
-  }
-};
-
-$(o.send).onclick = function(){ K.submit(); };
-$(o.cam).onchange = $(o.pick).onchange = function(e){ var f = e.target.files; if(f && f.length) K.addPhotos(f); e.target.value = ""; };
-window.addEventListener("online", function(){ K.retry(); });
-return K;
+  $("impBox").value = text;
+  toast("這個瀏覽器不能下載，內容已放到下面欄位");
 }
 
-// 施工抽查（抽查驗紀錄）與職安抽查：同一套程式，範本、雲端資料夾、產生的工程資料夾不同
-var K = makeInspector({ view: "inspect", kind: "抽查", body: "kBody", cam: "kCam", pick: "kPick", dock: "kDock", send: "kSendBtn", tplKey: "ktpls", draftPrefix: "draft|" });
-var S = makeInspector({ view: "safety", kind: "職安", body: "sBody", cam: "sCam", pick: "sPick", dock: "sDock", send: "sSendBtn", tplKey: "stpls", draftPrefix: "draft|職安|" });
-// 自主檢查表：多納里等3案的施工暨品質計畫 表5-15～5-22，產生到 4.查驗\\4.4自主檢查資料；檢查項目印出來手寫
-var C = makeInspector({ view: "check", kind: "自主", body: "cBody", cam: "cCam", pick: "cPick", dock: "cDock", send: "cSendBtn", tplKey: "ctpls", draftPrefix: "draft|自主|",
-  formLabel: "自主檢查表", sectionLabel: "自主檢查表", photoTitle: "施工照片", capHint: "這張另外寫（空白＝用上面的檢查內容）",
-  emptyTitle: "這個工程還沒有自主檢查表", emptyText: "目前只有「多納里等3案改善工程」有自主檢查表。其他工程請把範本給我，就能加上去。",
-  fields: [
-    ["分項工程名稱", "subItem", "例：排水溝工程"],
-    ["檢查位置", "location", "例：工區二 0K+020"],
-    ["檢查項目（照片說明用）", "subject", null],
-    ["檢查內容（照片說明用，每張都套用）", "content", "例：鋼筋間距 20cm、保護層符合"]
-  ] });
-// 施工週報：週六到週五一份，截止日預設這週五；預計／實際進度由電腦從施工日誌讀
-function isoOf(t){ return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate()); }
-var W = makeInspector({ view: "weekly", kind: "週報", body: "wBody", cam: "wCam", pick: "wPick", dock: "wDock", send: "wSendBtn", tplKey: "wtpls", draftPrefix: "draft|週報|",
-  formLabel: "週報表", sectionLabel: "施工週報", dateLabel: "本週截止日（週五）", photoTitle: "本週施工照片", noNumber: true, maxPhotos: 6,
-  emptyTitle: "這個工程還沒有施工週報", emptyText: "目前只有「多納里等3案改善工程」有週報範本。其他工程請把範本給我，就能加上去。",
-  need: ["outline", "請填本週施做項目大綱"], keep: [],
-  defaultDate: function(){ var t = new Date(); t.setDate(t.getDate() + (5 - t.getDay() + 7) % 7); return isoOf(t); },
-  defaults: function(d){
-    if(d.startEdited) return;
-    var p = d.date.split("-"), t = new Date(+p[0], +p[1] - 1, +p[2] - 6);
-    d.start = isoOf(t);
-  },
-  fields: [
-    ["本週起始日（週六）", "start", "", "date"],
-    ["本週施做項目大綱（一行一項，會自動編號）", "outline", "例：11/09 工區二既有L溝打除", "textarea"]
-  ] });
-// 材料抽驗：材料設備品質抽驗紀錄表，產生到 4.查驗\4.1材料抽查驗
-var M = makeInspector({ view: "material", kind: "材料", body: "mBody", cam: "mCam", pick: "mPick", dock: "mDock", send: "mSendBtn", tplKey: "mtpls", draftPrefix: "draft|材料|",
-  formLabel: "抽驗紀錄表", dateLabel: "進場日期", photoTitle: "材料抽驗查證照片", capHint: "這張另外寫（空白＝用上面的抽驗內容）",
-  need: ["material", "請填材料設備名稱"], keep: ["supplier", "place"],
-  fields: [
-    ["材料設備名稱", "material", "例：#4 竹節鋼筋"],
-    ["供料廠商", "supplier", ""],
-    ["進場數量", "qty", "例：3.5 噸"],
-    ["材料堆置地點", "place", "例：工區 A 材料堆置場"],
-    ["抽驗項目（照片說明用）", "subject", null],
-    ["抽驗內容（照片說明用，每張都套用）", "content", "例：外觀、尺寸量測"]
-  ] });
-
-/* ---------- 啟動 ---------- */
-$("ver").textContent = APP_VERSION;
-$("date").value = isoToday(); $("date").dataset.auto = "1";
-$("roc").textContent = roc($("date").value);
-renderOptions();
-
-db.all().then(function(all){
-  // 完成超過 3 天的紀錄自動清掉，省手機空間
-  var cutoff = Date.now() - 3 * 86400000;
-  state.items = all.filter(function(x){
-    if(x.status === "ok" && (x.done || x.created) < cutoff){ db.del(x.uid); return false; }
-    if(x.status === "up") x.status = "wait";
-    return true;
-  });
-  renderList();
-  showView(state.view);
-  if(!state.key) openSheet();
-  else { loadOptions(); run(); J.flushAll(); K.run(); S.run(); M.run(); C.run(); W.run(); }
+/* ============ 事件 ============ */
+$("prev").addEventListener("click", function(){ openMonth(ymShift(state.ym,-1)); });
+$("next").addEventListener("click", function(){ openMonth(ymShift(state.ym, 1)); });
+$("incPlanIn").addEventListener("input", function(){
+  state.doc.income.plan = parseNum(this.value); updateNumbers(); scheduleSave();
+});
+$("incActIn").addEventListener("input", function(){
+  state.doc.income.actual = parseNum(this.value); updateNumbers(); scheduleSave();
+});
+$("loanPlanIn").addEventListener("input", function(){
+  state.doc.income.loanPlan = parseNum(this.value); updateNumbers(); scheduleSave();
+});
+$("loanActIn").addEventListener("input", function(){
+  state.doc.income.loanActual = parseNum(this.value); updateNumbers(); scheduleSave();
+});
+Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
+  b.addEventListener("click", function(){ setView(b.dataset.view); });
+});
+$("expCsv").addEventListener("click", function(){ offer("支出帳本_"+state.ym+".csv", buildCsv()); });
+$("expJson").addEventListener("click", function(){
+  offer("支出帳本備份_"+state.ym+".json", JSON.stringify({v:1, months:Store.cache}, null, 1));
+});
+$("impBtn").addEventListener("click", async function(){
+  var raw = $("impBox").value.trim();
+  if(!raw){ toast("請先貼上備份內容"); return; }
+  var data;
+  try{ data = JSON.parse(raw); }catch(e){ toast("這不是有效的 JSON 備份"); return; }
+  var months = data && data.months ? data.months : data;
+  var keys = Object.keys(months||{}).filter(function(k){ return /^\d{4}-\d{2}$/.test(k); });
+  if(!keys.length){ toast("備份裡沒有找到月份資料"); return; }
+  for(var i=0;i<keys.length;i++){
+    await Store.save(keys[i], normalize(months[keys[i]], keys[i]));
+  }
+  $("impBox").value = "";
+  openMonth(state.ym);
+  toast("已還原 " + keys.length + " 個月份");
+});
+$("resetBtn").addEventListener("click", function(){
+  state.doc = blankMonth(state.ym, null);
+  $("incPlanIn").value = state.doc.income.plan;
+  $("incActIn").value = "";
+  $("loanPlanIn").value = "";
+  $("loanActIn").value = "";
+  renderLedger(); updateNumbers(); scheduleSave();
+  toast("已重設為 Excel 預設值");
 });
 
-if("serviceWorker" in navigator){
-  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
-}
+/* ============ 啟動 ============ */
+Store.probe();
+Store.loadAll();
+openMonth(state.ym);
+
+(function(){
+  $("ver").textContent = "月結帳本  v" + APP_VERSION;
+  var dot = $("storeDot"), msg = $("storeMsg");
+  if(Store.ok){
+    dot.classList.remove("local");
+    msg.textContent = "存在這支手機裡，不需要網路也不需要任何帳號。";
+  } else {
+    dot.classList.add("local");
+    msg.textContent = "這個瀏覽器擋住了本機儲存（無痕視窗？），關掉重開就會正常。";
+  }
+  // 要求瀏覽器不要自動清掉這些資料
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  // 離線快取
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+})();
+
 })();
 </script>
+
 </body>
 </html>
