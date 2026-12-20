@@ -88,6 +88,11 @@ button,input,select{font:inherit;color:inherit}
 .main{padding:22px 28px 48px;min-width:0}
 .inner{max-width:980px}
 .back{display:none;margin-bottom:12px}
+.fillbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.fillbar a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 4px;border:1px solid var(--rule);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none;font-size:13.5px;text-align:center}
+.fillbar a:active{background:var(--accent-soft)}
+.fillbar svg{width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:430px){.fillbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 h1{font-size:21px;line-height:1.35;margin:0 0 4px}
 .sub{font-size:13px;color:var(--ink2)}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;min-width:0}
@@ -534,6 +539,20 @@ function renderOne(p){
   if(!p.key) sub += (sub ? "・" : "") + "（還沒加進系統）";
   if(sub) t.appendChild(el("div", "sub", sub));
   hd.appendChild(t); m.appendChild(hd);
+
+  // 填寫（外網版 pmfill.html）：帶著這個工程和要填的表過去
+  if(p.key){
+    var fb = el("nav", "fillbar"); fb.setAttribute("aria-label", "填寫");
+    [["photo", "上傳照片", '<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.8"/>'],
+     ["inspect", "抽查驗紀錄", '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M9 11l1.5 1.5L13.5 9"/>'],
+     ["材料", "材料查驗紀錄", '<path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>'],
+     ["試驗", "檢試驗紀錄", '<path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/>']
+    ].forEach(function(b){
+      var a = el("a"); a.href = "pmfill.html#p=" + encodeURIComponent(p.key) + "&v=" + encodeURIComponent(b[0]);
+      a.innerHTML = '<svg viewBox="0 0 24 24">' + b[2] + "</svg>"; a.appendChild(el("span", "", b[1])); fb.appendChild(a);
+    });
+    m.appendChild(fb);
+  }
 
   // 進度
   var c1 = el("div", "card" + (d != null && d < 0 ? " behind" : ""));

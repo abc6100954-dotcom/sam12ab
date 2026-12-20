@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="PM 填寫：那瑪夏各案的照片、抽查驗、材料查驗、檢試驗紀錄">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#EFF2F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E151A" media="(prefers-color-scheme: dark)">
+<title>PM 填寫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600&display=swap">
+<!-- 由 D:\cc\PM手機\做外網填寫頁.py 從辦公室版 phone.html 產生，不要直接改這份 -->
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#EFF2F5; --surface:#FFFFFF; --surface2:#F6F9FA; --rule:#DBE3E9;
+  --ink:#17242F; --ink2:#5B6C7A; --ink3:#8A9AA6;
+  --accent:#24435E; --accent-soft:#E2ECF4; --on-accent:#FFFFFF;
+  --over:#AF3626; --over-bg:#FAE9E6;
+  --under:#1C6B52; --under-bg:#E2F0EA;
+  --shadow:0 1px 2px rgba(23,36,47,.06), 0 6px 18px rgba(23,36,47,.05);
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --serif:"Noto Serif TC",Georgia,"Songti TC",serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E151A; --surface:#17212A; --surface2:#1D2A33; --rule:#2B3A45;
+    --ink:#E7EDF2; --ink2:#9FB0BC; --ink3:#71838F;
+    --accent:#8AB8DC; --accent-soft:#1C2E3D; --on-accent:#0E151A;
+    --over:#EE8674; --over-bg:#33211E;
+    --under:#65C6A0; --under-bg:#163029;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.28);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E151A; --surface:#17212A; --surface2:#1D2A33; --rule:#2B3A45;
+  --ink:#E7EDF2; --ink2:#9FB0BC; --ink3:#71838F;
+  --accent:#8AB8DC; --accent-soft:#1C2E3D; --on-accent:#0E151A;
+  --over:#EE8674; --over-bg:#33211E;
+  --under:#65C6A0; --under-bg:#163029;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.28);
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);
+  -webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px calc(120px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);
+  padding:calc(10px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;gap:12px}
+.top .t{flex:1;min-width:0}
+.top b{display:block;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.2}
+.top span{font-family:var(--mono);font-size:12px;color:var(--ink3);letter-spacing:.06em}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--rule);
+  background:var(--surface);display:grid;place-items:center;flex:none}
+.iconbtn:active{background:var(--accent-soft)}
+.iconbtn svg{width:20px;height:20px;stroke:var(--ink2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- sections ---------- */
+h2.sec{font-family:var(--serif);font-weight:600;font-size:14px;letter-spacing:.06em;
+  margin:22px 2px 8px;display:flex;align-items:baseline;gap:8px}
+h2.sec em{font-style:normal;font-size:11px;color:var(--ink3);font-family:var(--sans);letter-spacing:.1em}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow)}
+
+/* 工程：單選卡片 */
+.proj{display:flex;flex-direction:column}
+.proj button{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;min-height:56px}
+.proj button + button{border-top:1px solid var(--rule)}
+.proj .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink3);flex:none;display:grid;place-items:center}
+.proj button[aria-checked="true"] .dot{border-color:var(--accent)}
+.proj button[aria-checked="true"] .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.proj button[aria-checked="true"]{font-weight:500}
+
+/* 日期、備註 */
+.fields{padding:4px 16px}
+.fld{display:flex;align-items:center;gap:12px;min-height:52px}
+.fld + .fld{border-top:1px solid var(--rule)}
+.fld label{flex:none;width:44px;color:var(--ink2);font-size:14px}
+.fld input{flex:1;min-width:0;border:0;background:none;font-size:16px;padding:10px 0;outline:none}
+.fld input[type=date]{font-family:var(--mono)}
+.fld .roc{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.today{margin:10px 4px 0;font-size:13px;color:var(--ink2)}
+.today b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+
+/* 上傳紀錄 */
+.list{padding:0 12px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 4px}
+.item + .item{border-top:1px solid var(--rule)}
+.item img{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:var(--surface2)}
+.item .m{flex:1;min-width:0}
+.item .n{font-family:var(--mono);font-size:13px;word-break:break-all}
+.item .d{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:99px;flex:none;white-space:nowrap}
+.chip.wait{background:var(--surface2);color:var(--ink2)}
+.chip.up{background:var(--accent-soft);color:var(--accent)}
+.chip.ok{background:var(--under-bg);color:var(--under)}
+.chip.err{background:var(--over-bg);color:var(--over)}
+.empty{padding:22px 16px;text-align:center;color:var(--ink3);font-size:13px}
+.retry{display:block;width:100%;padding:12px;border-top:1px solid var(--rule);color:var(--accent);font-size:14px}
+
+/* 底部按鈕 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);
+  border-top:1px solid var(--rule);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.dock .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.dock .in.one{grid-template-columns:1fr}
+.btn{height:54px;border-radius:14px;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--rule);background:var(--surface)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:active{filter:brightness(.92)}
+.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 設定 */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,16,22,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .panel{background:var(--bg);width:100%;max-width:520px;border-radius:20px 20px 0 0;
+  padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet h3{font-family:var(--serif);font-weight:600;font-size:18px;margin:0 0 4px}
+.sheet p{margin:0 0 14px;font-size:13px;color:var(--ink2)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.switch + .switch,.fld + .switch{border-top:1px solid var(--rule)}
+.switch input{width:22px;height:22px;accent-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.msg{font-size:13px;margin-top:10px;min-height:20px}
+.msg.err{color:var(--over)} .msg.ok{color:var(--under)}
+.ver{text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink3);margin-top:18px;letter-spacing:.06em}
+.ver a{color:var(--accent)}
+input[type=file]{display:none}
+
+/* 功能選單（四項：上傳照片、抽查驗、材料查驗、檢試驗） */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.tabs button{background:var(--surface);border:1px solid var(--rule);border-radius:12px;min-height:60px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--ink2);padding:6px 2px}
+.tabs svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
+.soon{margin-top:16px;padding:18px 16px}
+.soon b{font-family:var(--serif);font-size:16px}
+.soon p{margin:6px 0 0;font-size:14px;color:var(--ink2)}
+.pad{padding:4px 16px 8px}
+
+/* 抽查驗紀錄 */
+.kfield{display:block;padding:8px 0}
+.kfield + .kfield{border-top:1px solid var(--rule)}
+.kfield span{display:block;font-size:13px;color:var(--ink2);margin-bottom:4px}
+.kfield input,.kfield select{width:100%;border:1px solid var(--rule);border-radius:10px;background:var(--surface2);padding:9px 12px;font-size:16px;color:var(--ink)}
+.kphoto{display:flex;gap:10px;align-items:center;padding:8px 0}
+.kphoto + .kphoto{border-top:1px solid var(--rule)}
+.kphoto img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none}
+.kphoto input{flex:1;min-width:0;border:1px solid var(--rule);border-radius:10px;background:var(--surface2);padding:9px 12px;font-size:16px}
+.kphoto button{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--rule);color:var(--over)}
+.row2.k{margin-top:10px}
+/* 材料查驗、檢試驗：勾選、分格填、檢驗數據 */
+.kopts{display:flex;flex-wrap:wrap;gap:8px 14px}
+.kopts label{display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.kopts input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.kopts input.oth{flex:1 1 100%;border:1px solid var(--rule);border-radius:10px;background:var(--surface2);padding:8px 12px;font-size:16px}
+.ksubs{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center}
+.ksubs b{font-weight:400;font-size:13px;color:var(--ink3);white-space:nowrap}
+.ksubs input{width:100%;min-width:0;border:1px solid var(--rule);border-radius:10px;background:var(--surface2);padding:8px 10px;font-size:16px}
+.kpre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.kpre button{border:1px solid var(--rule);border-radius:99px;background:var(--surface2);padding:6px 12px;font-size:13px}
+.kgrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 0}
+.kgrow + .kgrow{border-top:1px dashed var(--rule)}
+.kgrow input,.kgrow select{width:100%;min-width:0;border:1px solid var(--rule);border-radius:10px;background:var(--surface2);padding:8px 10px;font-size:15px;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="t">
+      <b>PM 填寫</b>
+      <span id="sub">—</span>
+    </div>
+    <a class="iconbtn" id="pmLink" href="pm.html" aria-label="PM 總覽" title="PM 總覽" style="text-decoration:none">
+      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+    </a>
+    <button class="iconbtn" id="setBtn" aria-label="設定">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <h2 class="sec">工程 <em>PROJECT</em></h2>
+  <div class="card proj" id="projects" role="radiogroup" aria-label="工程"></div>
+
+  <nav class="tabs" role="tablist" aria-label="功能">
+    <button role="tab" data-view="photo">
+      <svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.8"/></svg>
+      上傳照片</button>
+    <button role="tab" data-view="inspect">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M9 11l1.5 1.5L13.5 9"/></svg>
+      抽查驗紀錄</button>
+    <button role="tab" data-view="材料">
+      <svg viewBox="0 0 24 24"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/></svg>
+      材料查驗紀錄</button>
+    <button role="tab" data-view="試驗">
+      <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>
+      檢試驗紀錄</button>
+  </nav>
+
+<section id="view-photo" class="view">
+  <div class="card soon" id="noPhotoDir" hidden>
+    <b>這個工程沒有設定照片資料夾</b>
+    <p>要在電腦的「工程設定.json」指定這個工程的照片資料夾。</p>
+  </div>
+  <div id="photoBody">
+    <h2 class="sec">日期與備註 <em>DETAIL</em></h2>
+    <div class="card fields">
+      <div class="fld">
+        <label for="date">日期</label>
+        <input type="date" id="date">
+        <span class="roc" id="roc"></span>
+      </div>
+      <div class="fld">
+        <label for="note">備註</label>
+        <input type="text" id="note" maxlength="40" placeholder="選填，資料夾與檔名用，例：混凝土取樣" enterkeyhint="done">
+      </div>
+    </div>
+    <div class="today" id="today"></div>
+
+    <h2 class="sec">上傳紀錄 <em>QUEUE</em></h2>
+    <div class="card">
+      <div class="list" id="list"></div>
+      <button class="retry" id="retryBtn" hidden>重試失敗的照片</button>
+    </div>
+  </div>
+</section>
+
+<section id="view-inspect" class="view" hidden>
+  <div id="kBody"></div>
+  <input type="file" id="kCam" accept="image/*" capture="environment">
+  <input type="file" id="kPick" accept="image/*" multiple>
+</section>
+</div>
+
+<div class="dock" id="kDock" hidden>
+  <div class="in one">
+    <button class="btn primary" id="kSendBtn">
+      <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg>
+      <span id="kSendTxt">送出抽查紀錄</span>
+    </button>
+  </div>
+</div>
+
+<div class="dock" id="photoDock">
+  <div class="in">
+    <button class="btn primary" id="camBtn">
+      <svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.8"/></svg>
+      拍照
+    </button>
+    <button class="btn" id="pickBtn">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>
+      相簿
+    </button>
+  </div>
+</div>
+<input type="file" id="camInput" accept="image/*" capture="environment">
+<input type="file" id="pickInput" accept="image/*" multiple>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle">設定</h3>
+    <p id="sheetHint">有網路的地方都能送。資料先存到雲端，辦公室電腦每幾分鐘收一次，再存進 SERVER、產生 Word。沒有網路時先存在這台裝置，連上後自動補傳。已傳完的紀錄每天 0 點自動清除。</p>
+    <div class="card fields">
+      <label class="switch">
+        <span>壓縮照片<br><small style="color:var(--ink3)">長邊 2560px，約 1MB，上傳比較快</small></span>
+        <input type="checkbox" id="compress">
+      </label>
+    </div>
+    <div class="msg" id="sheetMsg"></div>
+    <div class="row2">
+      <button class="btn" id="clearBtn">清除已完成紀錄</button>
+      <button class="btn primary" id="saveBtn">儲存</button>
+    </div>
+    <div class="ver">PM 填寫（外網版）· <span id="ver"></span> · <a href="./">工地照片 APP</a></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var APP_VERSION = "2026.12.20";
+
+var LS = {
+  get: function(k, d){ try{ var v = localStorage.getItem("pmfill." + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set: function(k, v){ try{ localStorage.setItem("pmfill." + k, JSON.stringify(v)); }catch(e){} }
+};
+var $ = function(id){ return document.getElementById(id); };
+
+var state = {
+  compress: LS.get("compress", true),
+  projects: LS.get("projects", []),
+  names: LS.get("names", {}),          // 資料夾名稱 → 顯示的工程名稱
+  project: LS.get("project", ""),
+  cfg: {},             // 工程 → { templates, photoDir }（電腦的工程設定）
+  view: LS.get("view", "photo"),
+  items: [],           // 上傳照片佇列（也存在 IndexedDB）
+  running: false
+};
+
+/* ---------- 日期 ---------- */
+function pad(n){ return String(n).padStart(2, "0"); }
+function isoToday(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function roc(iso){ var p = iso.split("-"); return (Number(p[0]) - 1911) + p[1] + p[2]; }
+function rocLong(iso){ var p = iso.split("-"); return "民國" + (Number(p[0]) - 1911) + "年" + Number(p[1]) + "月" + Number(p[2]) + "日"; }
+function hhmmss(){ var d = new Date(); return pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()); }
+function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function section(body, title, en){
+  var h = el("h2", "sec", title + " "); h.appendChild(el("em", "", en)); body.appendChild(h);
+  var c = el("div", "card pad"); body.appendChild(c); return c;
+}
+function qs(o){ return Object.keys(o).map(function(k){ return k + "=" + encodeURIComponent(o[k]); }).join("&"); }
+
+/* ---------- IndexedDB：照片佇列、抽查草稿與待送 ---------- */
+var dbp = new Promise(function(res, rej){
+  var r = indexedDB.open("pm-fill", 1);
+  r.onupgradeneeded = function(){
+    var d = r.result;
+    if(!d.objectStoreNames.contains("queue")) d.createObjectStore("queue", { keyPath: "uid" });
+    if(!d.objectStoreNames.contains("inspect")) d.createObjectStore("inspect", { keyPath: "uid" });
+  };
+  r.onsuccess = function(){ res(r.result); };
+  r.onerror = function(){ rej(r.error); };
+});
+function tx(mode, fn, store){
+  return dbp.then(function(db){
+    return new Promise(function(res, rej){
+      var t = db.transaction(store, mode), s = t.objectStore(store), out = fn(s);
+      t.oncomplete = function(){ res(out && out.result !== undefined ? out.result : undefined); };
+      t.onerror = function(){ rej(t.error); };
+    });
+  });
+}
+var db = {
+  all: function(){ return tx("readonly", function(s){ return s.getAll(); }, "queue"); },
+  put: function(it){ var c = Object.assign({}, it); delete c.url; return tx("readwrite", function(s){ s.put(c); }, "queue"); },
+  del: function(id){ return tx("readwrite", function(s){ s.delete(id); }, "queue"); }
+};
+var kdb = {
+  all: function(){ return tx("readonly", function(s){ return s.getAll(); }, "inspect"); },
+  put: function(it){ return tx("readwrite", function(s){ s.put(it); }, "inspect"); },
+  del: function(id){ return tx("readwrite", function(s){ s.delete(id); }, "inspect"); }
+};
+
+/* ---------- 後端（Apps Script → 雲端硬碟 → 辦公室電腦） ---------- */
+// 沿用 phone.html 的 /api/… 寫法，這裡轉成雲端的動作。e.server＝伺服器回的錯誤（不重試）；其他＝網路問題（自動重試）
+var API_URL = "https://script.google.com/macros/s/AKfycbwiUdGwP-lYDstZM-565a7PGuP-VOaXmmB-Tun-TtrqDsBJRbLMMgANvoInimWGQNBb/exec";
+function appKey(){ try{ return JSON.parse(localStorage.getItem("photo.key") || '""'); }catch(e){ return ""; } }
+function srvErr(m){ var e = new Error(m); e.server = true; return e; }
+function api(action, body){
+  if(!appKey()) return Promise.reject(srvErr("請先回「工地照片」APP 的設定貼上密鑰"));
+  return fetch(API_URL, { method: "POST", redirect: "follow", body: JSON.stringify(Object.assign({ action: action, key: appKey() }, body || {})) })
+    .then(function(r){ if(!r.ok) throw new Error("雲端回應 " + r.status); return r.json(); })
+    .then(function(j){ if(!j.ok) throw srvErr(j.error || "失敗"); return j; });
+}
+function b64(blob){
+  return new Promise(function(res, rej){
+    var r = new FileReader();
+    r.onload = function(){ res(String(r.result).split(",")[1] || ""); };
+    r.onerror = function(){ rej(srvErr("讀不到照片")); };
+    r.readAsDataURL(blob);
+  });
+}
+var CFG = LS.get("config", null);             // 電腦寫的 設定.json（工程、範本）；離線用上次的
+var STAT = {};                                // 電腦處理到哪了：編號 → {status, file, number, err}
+function cfgOf(p){ return ((CFG && CFG.projects) || []).filter(function(x){ return x.key === p; })[0] || null; }
+function loadStat(){ return api("pmfStatus").then(function(j){ STAT = j.status || {}; renderList(); return STAT; }); }
+function req(path, body){
+  var u = path.split("?"), q = {};
+  new URLSearchParams(u[1] || "").forEach(function(v, k){ q[k] = v; });
+  if(u[0] === "/api/init") return api("pmfConfig").then(function(j){
+    if(!j.config) throw srvErr("雲端還沒有工程清單（電腦還沒同步過）");
+    CFG = j.config; LS.set("config", CFG);
+    var names = {}; CFG.projects.forEach(function(x){ names[x.key] = x.name; });
+    return { projects: CFG.projects.map(function(x){ return x.key; }), names: names };
+  });
+  if(u[0] === "/api/templates"){
+    var c = cfgOf(q.project);
+    return c ? Promise.resolve({ templates: c.templates[q.kind || "抽查"] || [], photoDir: c.photoDir }) : Promise.reject(srvErr("工程不在清單內"));
+  }
+  if(u[0] === "/api/records") return loadStat().then(function(st){
+    return { records: Object.keys(st).map(function(id){ return Object.assign({ id: id }, st[id]); }) };
+  });
+  if(u[0] === "/api/upload") return b64(body).then(function(d){
+    return api("pmfPhoto", { id: q.id, idx: Number(q.idx), ext: q.ext, base64: d });
+  });
+  if(u[0] === "/api/save") return api("pmfSave", { id: body.id, type: "record", project: body.project, date: body.date, data: body.data });
+  if(u[0] === "/api/photo-save") return b64(body).then(function(d){
+    return api("pmfPhoto", { id: q.uid, idx: 1, ext: q.ext, base64: d });
+  }).then(function(j){
+    return api("pmfSave", { id: q.uid, type: "photo", project: q.project, date: q.date, data: { note: q.note, time: q.time, ext: q.ext, file: j.file } });
+  }).then(function(){
+    var f = [roc(q.date), q.note.replace(/[\\\/:*?"<>|]/g, "").trim()].filter(Boolean).join("-");
+    return { folder: f, file: f + "-" + q.time + "." + q.ext };
+  });
+  return Promise.reject(srvErr("未知的動作"));
+}
+
+/* ---------- 畫面：工程 ---------- */
+function renderOptions(){
+  if(state.projects.length && state.projects.indexOf(state.project) < 0) state.project = state.projects[0];
+  var pe = $("projects"); pe.innerHTML = "";
+  if(!state.projects.length) pe.appendChild(el("div", "empty", state.loadErr || "載入工程清單中…"));
+  $("pmLink").href = "pm.html" + (state.project ? "#" + encodeURIComponent(state.project) : "");
+  if(state.project && !state.picking){
+    var one = el("button"); one.innerHTML = '<span class="dot"></span><span style="flex:1"></span><em style="font-style:normal;font-size:13px;color:var(--ink3);white-space:nowrap">換工程 ▾</em>';
+    one.setAttribute("aria-checked", "true");
+    one.children[1].textContent = state.names[state.project] || state.project;
+    one.onclick = function(){ state.picking = true; renderOptions(); };
+    pe.appendChild(one); return;
+  }
+  state.projects.forEach(function(name){
+    var b = document.createElement("button");
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", String(name === state.project));
+    b.innerHTML = '<span class="dot"></span><span></span>';
+    b.lastChild.textContent = state.names[name] || name;
+    b.onclick = function(){ state.project = name; state.picking = false; LS.set("project", name); renderOptions(); openProject(); };
+    pe.appendChild(b);
+  });
+}
+function loadCfg(p){
+  if(state.cfg[p]) return Promise.resolve(state.cfg[p]);
+  return req("/api/templates?" + qs({ project: p })).then(function(j){
+    state.cfg[p] = { templates: j.templates || [], photoDir: !!j.photoDir };
+    LS.set("cfg." + p, state.cfg[p]);
+    return state.cfg[p];
+  }).catch(function(e){
+    var c = LS.get("cfg." + p, null);           // 離線：用上次的
+    if(c){ state.cfg[p] = c; return c; }
+    throw e;
+  });
+}
+function openProject(){
+  var p = state.project;
+  if(!p) return;
+  loadCfg(p).then(function(c){
+    if(p !== state.project) return;
+    $("noPhotoDir").hidden = c.photoDir; $("photoBody").hidden = !c.photoDir;
+    refreshCount();
+    if(state.view !== "photo") K.open();
+  }).catch(function(){});
+}
+function loadOptions(){
+  return req("/api/init?phone=1").then(function(j){
+    state.projects = j.projects || []; LS.set("projects", state.projects);
+    state.names = j.names || {}; LS.set("names", state.names);
+    state.cfg = {};
+    renderOptions(); openProject();
+  }).catch(function(e){ state.loadErr = e.server ? e.message : "沒有網路，還載入不了工程清單"; renderOptions(); openProject(); });
+}
+
+function folderName(){
+  var n = $("note").value.replace(/[\\\/:*?"<>|\r\n\t]/g, "").trim();
+  return roc($("date").value || isoToday()) + (n ? "-" + n : "");
+}
+function refreshCount(){
+  var p = state.project, c = state.cfg[p], f = folderName();
+  if(!p || !c || !c.photoDir){ $("today").textContent = ""; return; }
+  var n = state.items.filter(function(x){ return x.project === p && x.status === "ok" && x.folder === f; }).length;
+  $("today").innerHTML = "";
+  $("today").append(f + "　這台裝置今天已傳 ", el("b", "", String(n)), " 張");
+}
+
+/* ---------- 畫面：佇列 ---------- */
+var STATUS = { wait: "等待", up: "上傳中", ok: "完成", err: "失敗" };
+function renderList(){
+  var le = $("list"); le.innerHTML = "";
+  var items = state.items.slice().sort(function(a, b){ return b.created - a.created; });
+  if(!items.length) le.innerHTML = '<div class="empty">還沒有照片。按下方「拍照」或「相簿」開始。</div>';
+  items.slice(0, 60).forEach(function(it){
+    if(!it.url && it.blob) it.url = URL.createObjectURL(it.blob);
+    var row = el("div", "item");
+    var img = el("img"); img.alt = ""; if(it.url) img.src = it.url;
+    var m = el("div", "m");
+    var n = el("div", "n", it.name || [roc(it.date), it.note, it.time].filter(Boolean).join("-") + "." + it.ext);
+    var d = el("div", "d", (it.status === "err" && it.err ? it.err + "　" : "") + (it.folder || [roc(it.date), it.note].filter(Boolean).join("-")) + "・" + (state.names[it.project] || it.project));
+    m.append(n, d);
+    var g = it.status === "ok" ? STAT[it.uid] : null;
+    if(g && g.status === "ok"){ n.textContent = g.file || n.textContent; d.textContent = "已存到 SERVER・" + d.textContent; }
+    else if(g && g.err) d.textContent = g.err + "　" + d.textContent;
+    else if(it.status === "ok") d.textContent = "等電腦收件・" + d.textContent;
+    row.append(img, m, el("span", "chip " + (g && g.status === "err" ? "err" : it.status), g && g.status === "err" ? "失敗" : it.status === "ok" && !(g && g.status === "ok") ? "已傳雲端" : STATUS[it.status]));
+    le.appendChild(row);
+  });
+  var pending = state.items.filter(function(x){ return x.status === "wait" || x.status === "up"; }).length;
+  var failed = state.items.filter(function(x){ return x.status === "err"; }).length;
+  $("retryBtn").hidden = !failed || state.running;
+  $("sub").textContent = rocLong(isoToday()) + (pending ? "・待傳 " + pending + " 張" : "") + (failed ? "・失敗 " + failed + " 張" : "");
+}
+
+/* ---------- 加入照片 ---------- */
+function compress(file){
+  return new Promise(function(res){
+    var orig = { blob: file, ext: (file.name.split(".").pop() || "jpg").toLowerCase() };
+    if(!state.compress) return res(orig);
+    var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function(){
+      var w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, 2560 / Math.max(w, h));
+      w = Math.round(w * s); h = Math.round(h * s);
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(u);
+      c.toBlob(function(b){ res(b ? { blob: b, ext: "jpg" } : orig); }, "image/jpeg", 0.85);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(u); res(orig); };   // 解不開就傳原檔
+    img.src = u;
+  });
+}
+
+function addFiles(files){
+  var c = state.cfg[state.project];
+  if(!state.project || !c){ alert("請先選擇工程"); return; }
+  if(!c.photoDir){ alert("這個工程沒有設定照片資料夾"); return; }
+  // 每張照片鎖定按下當時的工程／日期／備註
+  var meta = { project: state.project, date: $("date").value || isoToday(), note: $("note").value.trim() };
+  var chain = Promise.resolve();
+  Array.prototype.forEach.call(files, function(f){
+    chain = chain.then(function(){ return compress(f); }).then(function(r){
+      var it = Object.assign({ uid: uid(), time: hhmmss(), created: Date.now(), status: "wait" }, meta, r);
+      state.items.push(it);
+      renderList();
+      return db.put(it);
+    });
+  });
+  chain.then(run);
+}
+
+/* ---------- 上傳 ---------- */
+function run(){
+  if(state.running) return;
+  var next = state.items.filter(function(x){ return x.status === "wait"; }).sort(function(a, b){ return a.created - b.created; })[0];
+  if(!next){ renderList(); refreshCount(); return; }
+  state.running = true;
+  next.status = "up"; next.err = ""; renderList();
+  req("/api/photo-save?" + qs({ project: next.project, date: next.date, note: next.note, time: next.time, ext: next.ext, uid: next.uid }), next.blob, true)
+  .then(function(j){
+    next.status = "ok"; next.name = j.file; next.folder = j.folder; next.done = Date.now();
+    return db.put(next);
+  }).catch(function(e){
+    next.status = "err"; next.err = e.server ? e.message : "沒有網路";
+    return db.put(next).then(function(){ if(!e.server) throw e; });
+  }).then(function(){
+    state.running = false; run();
+  }, function(){
+    state.running = false; renderList(); scheduleRetry();     // 連不到：等一下再試
+  });
+}
+var retryTimer = null;
+function scheduleRetry(){ clearTimeout(retryTimer); retryTimer = setTimeout(retryFailed, 30000); }
+function retryFailed(){
+  state.items.forEach(function(x){ if((x.status === "err" || x.status === "up") && x.blob){ x.status = "wait"; db.put(x); } });
+  run();
+}
+
+/* ---------- 設定 ---------- */
+function openSheet(msg){
+  $("compress").checked = state.compress;
+  $("sheetMsg").textContent = msg || "";
+  $("sheetMsg").className = "msg" + (msg ? " err" : "");
+  $("sheet").hidden = false;
+}
+$("setBtn").onclick = function(){ openSheet(); };
+$("sheet").onclick = function(e){ if(e.target === $("sheet")) $("sheet").hidden = true; };
+$("saveBtn").onclick = function(){
+  state.compress = $("compress").checked; LS.set("compress", state.compress);
+  $("sheet").hidden = true;
+};
+$("clearBtn").onclick = function(){
+  var done = state.items.filter(function(x){ return x.status === "ok"; });
+  done.forEach(function(x){ if(x.url) URL.revokeObjectURL(x.url); db.del(x.uid); });
+  state.items = state.items.filter(function(x){ return x.status !== "ok"; });
+  renderList();
+  $("sheetMsg").textContent = "已清除 " + done.length + " 筆"; $("sheetMsg").className = "msg ok";
+};
+
+/* ---------- 事件 ---------- */
+$("camBtn").onclick = function(){ $("camInput").click(); };
+$("pickBtn").onclick = function(){ $("pickInput").click(); };
+$("camInput").onchange = $("pickInput").onchange = function(e){ var f = e.target.files; if(f && f.length) addFiles(f); e.target.value = ""; };
+$("date").onchange = function(){ $("roc").textContent = $("date").value ? roc($("date").value) : ""; refreshCount(); };
+$("note").oninput = function(){ clearTimeout($("note").t); $("note").t = setTimeout(refreshCount, 400); LS.set("note", $("note").value); };
+$("retryBtn").onclick = retryFailed;
+window.addEventListener("online", function(){ retryFailed(); K.run(); });
+/* ---------- 每天 0 點清掉已傳完的（照片上傳紀錄、抽查送出紀錄）；等待中、失敗的保留到送成功 ---------- */
+function todayStart(){ var m = new Date(); m.setHours(0, 0, 0, 0); return m.getTime(); }
+function midnightClean(){
+  var cut = todayStart();
+  state.items = state.items.filter(function(x){
+    if(x.status === "ok" && (x.done || x.created) < cut){ if(x.url) URL.revokeObjectURL(x.url); db.del(x.uid); return false; }
+    return true;
+  });
+  renderList();
+  if(state.view !== "photo") K.open();                   // K.open 會清掉昨天送完的抽查紀錄
+  else kdb.all().then(function(all){
+    all.forEach(function(x){ if(x.kind === "job" && x.status === "ok" && (x.done || x.created) < cut) kdb.del(x.uid); });
+  });
+}
+// APP 開著跨過午夜：0 點整清一次（手機睡眠時計時器會暫停，所以打開 APP 時也會再清）
+var midTimer = null;
+function scheduleMidnight(){
+  clearTimeout(midTimer);
+  midTimer = setTimeout(function(){ midnightClean(); scheduleMidnight(); }, todayStart() + 86400000 - Date.now() + 1000);
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState !== "visible") return;
+  midnightClean(); scheduleMidnight();
+  if(state.view === "photo") loadStat().catch(function(){});
+  // 隔天打開，日期自動跳到今天
+  if($("date").dataset.auto === "1" && $("date").value !== isoToday()){ $("date").value = isoToday(); $("date").onchange(); }
+  retryFailed(); K.run();
+});
+$("date").addEventListener("input", function(){ $("date").dataset.auto = $("date").value === isoToday() ? "1" : "0"; });
+
+/* ---------- 功能選單 ---------- */
+// inspect＝抽查驗紀錄；材料、試驗 共用同一個表單畫面（K），欄位照電腦的範本
+function showView(v){
+  if(["photo", "inspect", "材料", "試驗"].indexOf(v) < 0) v = "photo";
+  state.view = v; LS.set("view", v);
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
+    b.setAttribute("aria-selected", String(b.dataset.view === v));
+  });
+  var sec = v === "photo" ? "photo" : "inspect";
+  Array.prototype.forEach.call(document.querySelectorAll(".view"), function(s){ s.hidden = s.id !== "view-" + sec; });
+  $("photoDock").hidden = v !== "photo";
+  $("kDock").hidden = v === "photo";
+  if(v !== "photo"){ K.kind = v === "inspect" ? "抽查" : v; K.open(); }
+}
+Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
+  b.onclick = function(){ showView(b.dataset.view); };
+});
+
+/* ---------- 抽查驗紀錄 ----------
+ * 範本清單由電腦從 Word 範本讀出。填寫中的表單（含照片）存在手機的 IndexedDB 當草稿，
+ * 關掉 APP 也不會不見。送出後變成一筆「待送」：先一張張傳照片，最後存表單，
+ * 電腦收到就照範本產生 Word（存到工程設定的輸出資料夾）。連不到電腦就排隊，連回來自動補送。
+ * 施工流程、抽查項目（實際情形、○╳／）不在手機填：印出來手寫（使用者 2026-10-01 要求）
+ */
+var F = [
+  ["分項工程名稱", "subItem", "例：擋土牆"],
+  ["檢查位置", "location", "例：Ⅰ工區 0K+120"],
+  ["施工抽查項目（照片說明用）", "subject", null],
+  ["抽查內容（照片說明用，每張都套用）", "content", "例：鋼筋間距 15cm、搭接長度符合"]
+];
+var KEEP = ["subItem", "location", "stage"];
+// 三種紀錄（2026-12-14 加材料查驗、檢試驗）：need＝必填（材料、試驗是從範本欄位抄出來的 material／testItem）
+var KINDS = {
+  "抽查": { form: "抽查表", date: "檢查日期", send: "送出抽查紀錄", need: ["location", "請填檢查位置"] },
+  "材料": { form: "材料查驗表", date: "抽驗日期", send: "送出材料查驗紀錄", need: ["material", "請填材料設備名稱"],
+           cap: [["抽驗項目（照片說明用）", "subject"], ["抽驗內容（照片說明用，每張都套用）", "content"]] },
+  "試驗": { form: "檢試驗表", date: "檢驗日期", send: "送出檢試驗紀錄", need: ["testItem", "請填檢驗項目"],
+           cap: [["檢驗內容（照片說明用，每張都套用）", "content"]] }
+};
+var PRESETS = [
+  ["混凝土現場試驗", "混凝土坍度、氯離子、溫度試驗及試體取樣", [["坍度", "依核定配比", "", ""], ["氯離子含量", "≦0.15 kg/m³", "", ""], ["混凝土溫度", "", "", ""], ["抗壓試體取樣", "", "", ""]]],
+  ["鋼筋取樣送驗", "鋼筋取樣送驗", [["拉伸試驗", "CNS 560", "", ""], ["彎曲試驗", "CNS 560", "", ""], ["單位質量", "CNS 560", "", ""]]],
+  ["植筋拉拔試驗", "植筋拉拔試驗", [["拉拔力", "依設計圖說", "", ""]]],
+  ["工地密度試驗", "工地密度試驗", [["壓實度", "依施工規範", "", ""]]]
+];
+function kindTemplates(p, k){                    // 材料、試驗的範本（離線用上次的）
+  var key = "cfg." + p + "|" + k;
+  return req("/api/templates?" + qs({ project: p, kind: k })).then(function(j){
+    LS.set(key, j.templates || []); return j.templates || [];
+  }).catch(function(){ return LS.get(key, []); });
+}
+var K = {
+  kind: "抽查", tpls: [], draft: null, jobs: [], gen: {}, running: false, timer: null, saveTimer: null,
+
+  tpl: function(){ var id = K.draft && K.draft.template; return K.tpls.filter(function(t){ return t.id === id; })[0] || null; },
+  draftId: function(){ return "draft|" + state.project + (K.kind === "抽查" ? "" : "|" + K.kind); },
+  jobKind: function(j){ return (j.data && j.data.kind) || "抽查"; },
+  // 有對應欄位（材料設備名稱→material、檢驗項目→testItem…）的值抄到 data 上：檔名、照片說明、Word 表頭用
+  keyed: function(d, t){
+    var out = {};
+    ((t && t.fields) || []).forEach(function(f){ if(f.key && f.type === "text") out[f.key] = String((d.fields || {})[f.id] || "").trim(); });
+    return out;
+  },
+
+  blank: function(t, keep){
+    keep = keep || {};
+    var d = {
+      uid: K.draftId(), kind: "draft", project: state.project,
+      template: t ? t.id : "", date: isoToday(), number: "", stage: "",
+      subject: t ? t.subject : "", photos: [], fields: {}, grid: []
+    };
+    F.forEach(function(f){ if(f[1] !== "subject") d[f[1]] = ""; });
+    if(K.kind === "抽查") KEEP.forEach(function(k){ d[k] = keep[k] || ""; });
+    return d;
+  },
+
+  open: function(){
+    var p = state.project, k = K.kind;
+    var c = state.cfg[p];
+    $("kSendTxt").textContent = KINDS[k].send;
+    (k === "抽查" ? Promise.resolve(c ? c.templates : []) : kindTemplates(p, k)).then(function(tpls){
+      if(p !== state.project || k !== K.kind) return;
+      K.tpls = tpls;
+      return kdb.all();
+    }).then(function(all){
+      if(!all || p !== state.project || k !== K.kind) return;
+      // 送出紀錄每天 0 點清掉：已完成且不是今天送完的就刪（等待中、失敗的保留到送成功）
+      var midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+      all = all.filter(function(x){
+        if(x.kind === "job" && x.status === "ok" && (x.done || x.created) < midnight.getTime()){ kdb.del(x.uid); return false; }
+        return true;
+      });
+      K.jobs = all.filter(function(x){ return x.kind === "job" && x.project === p && K.jobKind(x) === k; }).sort(function(a, b){ return b.created - a.created; });
+      K.draft = all.filter(function(x){ return x.uid === K.draftId(); })[0] || null;
+      if(!K.draft || !K.tpl()) K.draft = K.blank(K.tpls[0], K.draft || {});
+      if(!K.draft.fields) K.draft.fields = {};
+      if(!Array.isArray(K.draft.grid)) K.draft.grid = [];
+      K.refreshDefaults();
+      K.render();
+      K.loadGen();
+    });
+  },
+
+  // 電腦那邊 Word 產生到哪了（送出紀錄的狀態）
+  loadGen: function(){
+    var p = state.project, k = K.kind;
+    req("/api/records?" + qs({ project: p, kind: k })).then(function(j){
+      if(p !== state.project || k !== K.kind) return;
+      K.gen = {}; (j.records || []).forEach(function(r){ K.gen[r.id] = r; });
+      var ae = document.activeElement;
+      if(state.view !== "photo" && !(ae && $("kBody").contains(ae) && /^(INPUT|SELECT)$/.test(ae.tagName))) K.render();
+      clearTimeout(K.genTimer);
+      // 還有沒做完的：每 30 秒看一次（正在打字就先不重畫，免得鍵盤收起來）
+      if(K.jobs.some(function(x){ var g = K.gen[x.uid]; return x.status === "ok" && !(g && (g.status === "ok" || g.status === "err")); })) K.genTimer = setTimeout(K.loadGen, 30000);
+    }).catch(function(){});
+  },
+
+  save: function(){
+    clearTimeout(K.saveTimer);
+    K.saveTimer = setTimeout(function(){ if(K.draft) kdb.put(K.draft); }, 300);
+  },
+
+  // 草稿帶過夜時：檢查日期換成今天（今天手動改過就不動）；施工抽查項目沒手動改過就跟著範本
+  refreshDefaults: function(){
+    var d = K.draft, t = K.tpl();
+    if(!d) return;
+    if(d.dateSetOn !== isoToday()) d.date = isoToday();
+    if(t && !d.subjectEdited) d.subject = t.subject;
+  },
+
+  field: function(box, label, key, ph, type){
+    var l = el("label", "kfield"); l.appendChild(el("span", "", label));
+    var i = el("input"); i.type = type || "text"; i.value = K.draft[key] || ""; if(ph) i.placeholder = ph;
+    i.oninput = function(){
+      K.draft[key] = i.value;
+      if(key === "date") K.draft.dateSetOn = isoToday();
+      if(key === "subject") K.draft.subjectEdited = true;
+      K.save();
+    };
+    l.appendChild(i); box.appendChild(l); return i;
+  },
+
+  render: function(){
+    var body = $("kBody"); body.innerHTML = "";
+    var d = K.draft, t = K.tpl();
+    if(!d) return;
+    if(!K.tpls.length){
+      var c = el("div", "card soon");
+      c.append(el("b", "", "這個工程沒有" + KINDS[K.kind].form.replace(/表$/, "") + "範本"), el("p", "", "電腦的範本資料夾裡要有 Word 範本，電腦同步後才會出現。"));
+      body.appendChild(c); $("kDock").hidden = true; K.renderJobs(body); return;
+    }
+    $("kDock").hidden = state.view === "photo";
+
+    var a = section(body, KINDS[K.kind].form, "FORM");
+    var l0 = el("label", "kfield"); l0.appendChild(el("span", "", "紀錄表"));
+    var sel = el("select");
+    K.tpls.forEach(function(x){ sel.appendChild(new Option(x.title || x.id, x.id)); });
+    sel.value = d.template;
+    sel.onchange = function(){
+      var nt = K.tpls.filter(function(x){ return x.id === sel.value; })[0];
+      var keepPhotos = d.photos;
+      K.draft = K.blank(nt, d); K.draft.photos = keepPhotos; K.draft.date = d.date; K.draft.dateSetOn = d.dateSetOn; K.draft.content = d.content;
+      if(K.kind !== "抽查"){ K.draft.fields = {}; K.draft.grid = []; }
+      K.save(); K.render();
+    };
+    l0.appendChild(sel); a.appendChild(l0);
+    var di = K.field(a, KINDS[K.kind].date, "date", "", "date");
+    di.onchange = di.oninput;
+    // 編號由電腦產生紀錄表時自動編（同工程、同抽查表流水號），手機不用填
+    var nb = el("div", "kfield"); nb.appendChild(el("span", "", "編號"));
+    var pre = (t && t.prefix) || "鋼筋";
+    nb.appendChild(el("div", "", "自動編號：" + pre + "-" + roc(d.date || isoToday()) + "-流水號（例：" + pre + "-" + roc(d.date || isoToday()) + "-001）"));
+    a.appendChild(nb);
+    if(K.kind === "抽查") F.forEach(function(f){ K.field(a, f[0], f[1], f[2] === null ? (t ? t.subject : "") : f[2]); });
+    else K.renderDyn(a, d, t);
+
+    var p = section(body, "施工品質查證照片", "PHOTO");
+    d.photos.forEach(function(ph, i){
+      var row = el("div", "kphoto");
+      var img = el("img"); img.alt = ""; img.src = ph.url || (ph.url = URL.createObjectURL(ph.blob));
+      var cap = el("input"); cap.value = ph.caption || ""; cap.placeholder = "這張另外寫（空白＝用上面的" + (K.kind === "抽查" ? "抽查" : K.kind === "材料" ? "抽驗" : "檢驗") + "內容）";
+      cap.oninput = function(){ ph.caption = cap.value; K.save(); };
+      var del = el("button", "", "✕"); del.type = "button"; del.setAttribute("aria-label", "移除照片");
+      del.onclick = function(){ d.photos.splice(i, 1); K.save(); K.render(); };
+      row.append(img, cap, del); p.appendChild(row);
+    });
+    if(!d.photos.length) p.appendChild(el("div", "today", "範本有 " + ((t && t.photoRows) || 0) + " 格照片，超過會自動加頁。"));
+    var pb = el("div", "row2 k");
+    var cam = el("button", "btn", "📷 拍照"), pick = el("button", "btn", "🖼 相簿");
+    cam.type = pick.type = "button";
+    cam.onclick = function(){ $("kCam").click(); };
+    pick.onclick = function(){ $("kPick").click(); };
+    pb.append(cam, pick); p.appendChild(pb);
+
+    K.renderJobs(body);
+  },
+
+  // 材料、試驗：欄位照範本表格（電腦 form_schema）——文字、勾選（其他可加字）、分格填、檢驗數據
+  renderDyn: function(a, d, t){
+    var need = KINDS[K.kind].need[0];
+    ((t && t.fields) || []).forEach(function(f){
+      var w = el(f.type === "text" ? "label" : "div", "kfield");
+      w.appendChild(el("span", "", f.label + (f.key === need ? "（必填）" : "")));
+      if(f.type === "text"){
+        var i = el("input"); i.value = d.fields[f.id] || "";
+        if(f.key === "testItem"){ i.setAttribute("list", "kTestItems"); i.placeholder = "例：混凝土坍度、氯離子試驗"; }
+        i.oninput = function(){ d.fields[f.id] = i.value; K.save(); };
+        w.appendChild(i);
+      } else if(f.type === "check"){
+        var v = d.fields[f.id] || { on: [], other: "" }, box = el("div", "kopts");
+        f.options.forEach(function(o, k){
+          var lb = el("label"), cb = el("input"); cb.type = "checkbox"; cb.checked = v.on.indexOf(k) >= 0;
+          cb.onchange = function(){
+            v.on = v.on.filter(function(x){ return x !== k; }); if(cb.checked) v.on.push(k);
+            d.fields[f.id] = v; K.save();
+          };
+          lb.append(cb, document.createTextNode(o.text)); box.appendChild(lb);
+          if(o.other){
+            var oi = el("input", "oth"); oi.placeholder = o.text + "（說明）"; oi.value = v.other || "";
+            oi.oninput = function(){ v.other = oi.value; if(oi.value && v.on.indexOf(k) < 0){ v.on.push(k); cb.checked = true; } d.fields[f.id] = v; K.save(); };
+            box.appendChild(oi);
+          }
+        });
+        w.appendChild(box);
+      } else {
+        var vv = d.fields[f.id] || [], g = el("div", "ksubs");
+        f.lines.forEach(function(line, li){
+          line.forEach(function(lab, k){
+            var si = el("input"); si.value = (vv[li] || [])[k] || "";
+            si.oninput = function(){ vv[li] = vv[li] || []; vv[li][k] = si.value; d.fields[f.id] = vv; K.save(); };
+            g.append(el("b", "", lab), si);
+          });
+        });
+        w.appendChild(g);
+      }
+      a.appendChild(w);
+    });
+    if(t && t.grid){
+      var gw = el("div", "kfield"); gw.appendChild(el("span", "", "檢驗數據（" + t.grid.cols.join("｜") + "）"));
+      var pre = el("div", "kpre");
+      PRESETS.forEach(function(p){
+        var b = el("button", "", p[0]); b.type = "button";
+        b.onclick = function(){
+          d.grid = p[2].map(function(r){ return r.slice(); });
+          var tf = t.fields.filter(function(f){ return f.key === "testItem"; })[0];
+          if(tf && !d.fields[tf.id]) d.fields[tf.id] = p[1];
+          K.save(); K.render();
+        };
+        pre.appendChild(b);
+      });
+      gw.appendChild(pre);
+      var setG = function(ri, ci, v){ while(d.grid.length <= ri) d.grid.push([]); d.grid[ri][ci] = v; K.save(); };
+      for(var ri = 0; ri < t.grid.rows; ri++) (function(ri){
+        var row = el("div", "kgrow");
+        t.grid.cols.forEach(function(c, ci){
+          var val = (d.grid[ri] || [])[ci] || "", x;
+          if(ci === t.grid.cols.length - 1){
+            x = el("select"); [["", c + "…"], ["合格", "合格"], ["不合格", "不合格"], ["待報告", "待報告"]].forEach(function(o){ x.appendChild(new Option(o[1], o[0])); });
+            x.value = val; x.onchange = function(){ setG(ri, ci, x.value); };
+          } else {
+            x = el("input"); x.value = val; x.placeholder = c; x.oninput = function(){ setG(ri, ci, x.value); };
+          }
+          row.appendChild(x);
+        });
+        gw.appendChild(row);
+      })(ri);
+      a.appendChild(gw);
+    }
+    (KINDS[K.kind].cap || []).forEach(function(c){ K.field(a, c[0], c[1], c[1] === "subject" ? (t ? t.subject : "") : ""); });
+    var dl = el("datalist"); dl.id = "kTestItems";
+    PRESETS.forEach(function(p){ dl.appendChild(new Option(p[1])); });
+    a.appendChild(dl);
+  },
+
+  // 拍攝日期：壓縮後照片裡的拍攝資訊會不見，所以先從原檔讀出來，讀不到就用檔案時間
+  takenDate: function(f){
+    var fallback = function(){
+      var t = new Date(f.lastModified || Date.now());
+      return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate());
+    };
+    if(!f.slice || !f.arrayBuffer) return Promise.resolve(fallback());
+    return f.slice(0, 262144).arrayBuffer().then(function(buf){
+      var b = new Uint8Array(buf), s = "";
+      for(var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+      var m = s.match(/(\d{4}):(\d{2}):(\d{2}) \d{2}:\d{2}:\d{2}/);
+      return m && m[1] > "1990" ? m[1] + "-" + m[2] + "-" + m[3] : fallback();
+    }).catch(fallback);
+  },
+
+  addPhotos: function(files){
+    K.busy = (K.busy || 0) + 1;            // 照片處理中，先別送出
+    var chain = Promise.resolve();
+    Array.prototype.forEach.call(files, function(f){
+      var taken;
+      chain = chain.then(function(){ return K.takenDate(f); }).then(function(tk){ taken = tk; return compress(f); }).then(function(r){
+        K.draft.photos.push({ blob: r.blob, ext: r.ext, caption: "", taken: taken });
+      });
+    });
+    chain.then(function(){ kdb.put(K.draft); K.render(); }, function(){}).then(function(){ K.busy--; });
+  },
+
+  renderJobs: function(body){
+    if(!K.jobs.length) return;
+    var c = section(body, "送出紀錄", "SENT");
+    c.className = "card";
+    var list = el("div", "list"); c.appendChild(list);
+    var SENT = { wait: "等待", up: "傳送中", ok: "已送出", err: "失敗" };
+    K.jobs.slice(0, 20).forEach(function(j){
+      var row = el("div", "item");
+      var m = el("div", "m");
+      var tt = K.tpls.filter(function(x){ return x.id === j.data.template; })[0];
+      var g = K.gen[j.uid];
+      var word = j.status !== "ok" ? "" : !g ? "等電腦收件" : g.status === "wait" && g.err ? g.err : g.status === "ok" ? "Word 完成 " + (g.number || "") : g.status === "err" ? "Word 失敗：" + g.err : "電腦產生 Word 中…";
+      m.append(el("div", "n", roc(j.date) + "　" + (tt ? tt.title : j.data.template)),
+               el("div", "d", (j.err ? j.err + "　" : "") + (j.data[KINDS[K.jobKind(j)].need[0]] || "") + "・照片 " + j.data.photos.length + " 張" + (word ? "・" + word : "")));
+      var st = j.status === "ok" && g && g.status === "ok" ? "ok" : j.status === "ok" && g && g.status === "err" ? "err" : j.status;
+      row.append(m, el("span", "chip " + st, j.status === "ok" && g && g.status === "ok" ? "完成" : SENT[j.status]));
+      list.appendChild(row);
+    });
+    if(K.jobs.some(function(j){ return j.status === "err"; })){
+      var rb = el("button", "retry", "重試失敗的紀錄"); rb.type = "button";
+      rb.onclick = function(){ K.retry(); }; c.appendChild(rb);
+    }
+  },
+
+  submit: function(){
+    if(K.busy){ alert("照片處理中，請稍候再送出"); return; }
+    var d = K.draft, t = K.tpl();
+    if(!t){ alert("請先選紀錄表"); return; }
+    var NEED = KINDS[K.kind].need, kv = K.kind === "抽查" ? { location: d.location } : K.keyed(d, t);
+    if(!String(kv[NEED[0]] || "").trim()){ alert(NEED[1]); return; }
+    var now = new Date();
+    var id = roc(d.date) + "-" + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds()) + "-" + Math.random().toString(36).slice(2, 6);
+    var job = {
+      uid: id, kind: "job", project: state.project, date: d.date, created: Date.now(), status: "wait",
+      blobs: d.photos.map(function(ph){ return ph.blob; }), exts: d.photos.map(function(ph){ return ph.ext || "jpg"; }),
+      files: d.photos.map(function(){ return ""; }),
+      data: {
+        template: d.template, number: "", stage: "", subject: d.subject, content: d.content || "",
+        subItem: d.subItem || "", location: d.location || "",
+        results: [],   // 印出來手寫
+        photos: d.photos.map(function(ph){ return { file: "", caption: ph.caption || "", taken: ph.taken || "" }; })
+      }
+    };
+    job.data.kind = K.kind;
+    if(K.kind !== "抽查"){ job.data.fields = d.fields; job.data.grid = d.grid; job.data.location = ""; Object.assign(job.data, kv); }
+    kdb.put(job).then(function(){
+      K.jobs.unshift(job);
+      // 新的一張：保留範本、分項、位置，清掉照片
+      K.draft = K.blank(t, d);
+      kdb.put(K.draft);
+      K.render();
+      window.scrollTo(0, 0);
+      K.run();
+    });
+  },
+
+  run: function(){
+    if(K.running) return;
+    kdb.all().then(function(all){
+      var job = all.filter(function(x){ return x.kind === "job" && x.status === "wait"; })
+                   .sort(function(a, b){ return a.created - b.created; })[0];
+      if(!job) return;
+      K.running = true;
+      K.setStatus(job, "up", "");
+      var i = 0;
+      var next = function(){
+        while(i < job.blobs.length && job.files[i]) i++;
+        if(i < job.blobs.length){
+          var idx = i;
+          return req("/api/upload?" + qs({ project: job.project, id: job.uid, idx: idx + 1, ext: job.exts[idx] || "jpg" }), job.blobs[idx], true)
+            .then(function(j){ job.files[idx] = j.file; return kdb.put(job); }).then(next);
+        }
+        job.data.photos.forEach(function(ph, k){ ph.file = job.files[k]; });
+        return req("/api/save", { project: job.project, id: job.uid, date: job.date, data: job.data });
+      };
+      next().then(function(){
+        // 送完就把照片從手機拿掉，省空間（照片已在電腦）
+        job.blobs = []; job.status = "ok"; job.err = ""; job.done = Date.now();
+        return kdb.put(job);
+      }).then(function(){ K.running = false; K.sync(job); K.loadGen(); K.run(); }, function(e){
+        job.status = "err"; job.err = e.server ? e.message : "沒有網路";
+        kdb.put(job); K.running = false; K.sync(job);
+        if(!e.server){ clearTimeout(K.timer); K.timer = setTimeout(K.retry, 30000); }
+      });
+    });
+  },
+
+  setStatus: function(job, s, err){ job.status = s; job.err = err; K.sync(job); },
+  sync: function(job){
+    var i = -1;
+    K.jobs.forEach(function(x, k){ if(x.uid === job.uid) i = k; });
+    if(i >= 0) K.jobs[i] = job;
+    if(state.view !== "photo" && job.project === state.project && K.jobKind(job) === K.kind) K.render();
+  },
+  retry: function(){
+    kdb.all().then(function(all){
+      var ps = all.filter(function(x){ return x.kind === "job" && (x.status === "err" || x.status === "up"); })
+                  .map(function(x){ x.status = "wait"; return kdb.put(x); });
+      return Promise.all(ps);
+    }).then(function(){ if(state.view !== "photo") K.open(); K.run(); });
+  }
+};
+$("kSendBtn").onclick = function(){ K.submit(); };
+$("kCam").onchange = $("kPick").onchange = function(e){ var f = e.target.files; if(f && f.length) K.addPhotos(f); e.target.value = ""; };
+
+/* ---------- 啟動 ---------- */
+$("ver").textContent = APP_VERSION;
+(function(){
+  var h = new URLSearchParams(location.hash.slice(1));
+  if(CFG){ state.projects = CFG.projects.map(function(x){ return x.key; }); CFG.projects.forEach(function(x){ state.names[x.key] = x.name; }); }
+  if(h.get("p")){ state.project = h.get("p"); if(state.projects.indexOf(state.project) < 0) state.projects = []; LS.set("project", state.project); }
+  if(h.get("v")) state.view = h.get("v");
+})();
+$("date").value = isoToday(); $("date").dataset.auto = "1";
+$("roc").textContent = roc($("date").value);
+$("note").value = LS.get("note", "");
+renderOptions();
+
+db.all().then(function(all){
+  state.items = all.filter(function(x){
+    if(x.status === "up") x.status = "wait";
+    return true;
+  });
+  midnightClean();
+  showView(state.view);
+  loadOptions().then(function(){ run(); K.run(); loadStat().catch(function(){}); });
+});
+scheduleMidnight();
+})();
+</script>
+</body>
+</html>
