@@ -418,7 +418,7 @@ select.sel{width:100%;border:1px solid var(--rule);border-radius:10px;background
 (function(){
 "use strict";
 
-var APP_VERSION = "2026.12.12.1";
+var APP_VERSION = "2026.12.24.1";
 // 照片一律存進這個類別（使用者 2026-09-26 要求拿掉類別選單）
 var FIXED_CATEGORY = "6.2施工中";
 // Apps Script 網頁應用程式網址（存取權「任何人」，靠密鑰把關）
@@ -1199,7 +1199,7 @@ var K = {
     // 施工流程、抽查項目（實際情形、○╳／）不在手機填：印出來手寫（使用者 2026-10-01 要求）
 
     // 查證照片
-    var p = J.section(body, o.photoTitle || "施工品質查證照片", "PHOTO");
+    var p = J.section(body, o.photoTitle || "施工查驗照片", "PHOTO");
     d.photos.forEach(function(ph, i){
       var row = J.el("div", "kphoto");
       var img = J.el("img"); img.alt = ""; img.src = ph.url || (ph.url = URL.createObjectURL(ph.blob));
